@@ -12,7 +12,7 @@ public class DatabaseService
     }
 
     /// <summary>
-    /// Skapar/migrerar tabellerna vid serveruppstart.
+    /// Skapar tabellerna vid serveruppstart.
     /// </summary>
     public void Initialize()
     {
@@ -23,7 +23,6 @@ public class DatabaseService
         cmd.CommandText = """
             CREATE TABLE IF NOT EXISTS Files (
                 Name           TEXT NOT NULL PRIMARY KEY,
-                DiskPath       TEXT NOT NULL,
                 Created        TEXT NOT NULL,
                 Changed        TEXT NOT NULL,
                 IsFile         INTEGER NOT NULL DEFAULT 1,
@@ -37,28 +36,14 @@ public class DatabaseService
                 Id        INTEGER PRIMARY KEY AUTOINCREMENT,
                 FileName  TEXT NOT NULL REFERENCES Files(Name) ON DELETE CASCADE,
                 Version   INTEGER NOT NULL,
-                DiskPath  TEXT NOT NULL,
+                Content   BLOB,
+                MimeType  TEXT NOT NULL DEFAULT '',
                 CreatedAt TEXT NOT NULL,
                 Bytes     INTEGER NOT NULL DEFAULT 0,
                 UNIQUE(FileName, Version)
             );
-
-            -- Migration: lägg till CurrentVersion om den inte finns ännu
-            -- (körs ofarligt om kolumnen redan existerar, tack vare SQLite-feltolerans)
             """;
         cmd.ExecuteNonQuery();
-
-        // Lägg till CurrentVersion på befintlig databas om kolumnen saknas
-        try
-        {
-            var migrate = connection.CreateCommand();
-            migrate.CommandText = "ALTER TABLE Files ADD COLUMN CurrentVersion INTEGER NOT NULL DEFAULT 1;";
-            migrate.ExecuteNonQuery();
-        }
-        catch (SqliteException)
-        {
-            // Kolumnen finns redan – inget att göra
-        }
     }
 
     /// <summary>
