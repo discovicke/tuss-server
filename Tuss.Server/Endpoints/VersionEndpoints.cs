@@ -17,12 +17,13 @@ public static class VersionEndpoints
                 var file = files.GetByName(filename);
                 if (file is null) return Results.NotFound();
 
-                var result = versions.GetVersions(filename).Select(v => new
+                var result = versions.GetVersions(file.Id).Select(v => new
                 {
                     version   = v.Version,
                     createdAt = v.CreatedAt,
                     bytes     = v.Bytes,
                     mimeType  = v.MimeType,
+                    path      = v.PathSnapshot,
                     isCurrent = v.Version == (file.CurrentVersion ?? 1),
                 });
 
@@ -31,10 +32,13 @@ public static class VersionEndpoints
 
         // Hämta en specifik version av en fil
         app.MapGet("/api/files/{filename}/versions/{version:int}",
-            (string filename, int version, VersionRepository versions) =>
+            (string filename, int version, FileRepository files, VersionRepository versions) =>
             {
                 filename = Uri.UnescapeDataString(filename);
-                var (content, mimeType) = versions.GetContent(filename, version);
+                var file = files.GetByName(filename);
+                if (file is null) return Results.NotFound();
+
+                var (content, mimeType) = versions.GetContent(file.Id, version);
                 if (content is null) return Results.NotFound();
                 return Results.File(content, mimeType);
             });
@@ -44,7 +48,10 @@ public static class VersionEndpoints
             async (string filename, int version, FileRepository files, VersionRepository versions) =>
             {
                 filename = Uri.UnescapeDataString(filename);
-                var (content, mimeType) = versions.GetContent(filename, version);
+                var file = files.GetByName(filename);
+                if (file is null) return Results.NotFound();
+
+                var (content, mimeType) = versions.GetContent(file.Id, version);
                 if (content is null) return Results.NotFound();
                 await files.UpsertAsync(filename, content, mimeType);
                 return Results.Ok();
