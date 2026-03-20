@@ -3,11 +3,6 @@ using Tuss.Server.Models;
 
 namespace Tuss.Server.Services;
 
-/// <summary>
-/// Ansvarar för CRUD mot Files-tabellen och grundläggande filoperationer.
-/// Disk-I/O delegeras till <see cref="FileStorageService"/>,
-/// versionsrader delegeras till <see cref="VersionRepository"/>.
-/// </summary>
 public class FileRepository(DatabaseService db, FileStorageService storage, VersionRepository versions)
 {
     // ─── Mapping ─────────────────────────────────────────────────────────────
@@ -29,7 +24,6 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
 
     // ─── Queries ─────────────────────────────────────────────────────────────
 
-    /// <summary>Hämtar alla poster (filer + mappar).</summary>
     public List<StoredFile> GetAll()
     {
         using var con = db.CreateConnection();
@@ -41,10 +35,8 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
         return list;
     }
 
-    /// <summary>Hämtar direkta barn av en mapp (ett steg ner).</summary>
     public List<StoredFile> GetDirectChildren(string folderName)
     {
-        // Barn av "mapp 1" har namn som börjar med "mapp 1/"
         var prefix = folderName + "/";
         using var con = db.CreateConnection();
         var cmd = con.CreateCommand();
@@ -54,19 +46,15 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
         using var r = cmd.ExecuteReader();
         while (r.Read())
         {
-            var item = MapRow(r);
-            // Filtrera: bara direkta barn (max 1 nivå ner)
-            var relativeName = item.Name[(prefix.Length)..];
-            var slashIndex = relativeName.IndexOf('/');
-            // Det är ett direkt barn om det inte finns fler / i relativnamnet
-            // (eller bara ett trailing / för mappar)
-            if (slashIndex == -1 || (slashIndex == relativeName.Length - 1))
+            var item         = MapRow(r);
+            var relativeName = item.Name[prefix.Length..];
+            var slashIndex   = relativeName.IndexOf('/');
+            if (slashIndex == -1 || slashIndex == relativeName.Length - 1)
                 list.Add(item);
         }
         return list;
     }
 
-    /// <summary>Hämtar alla poster rekursivt under en mapp.</summary>
     public List<StoredFile> GetAllInFolder(string folderName)
     {
         var prefix = folderName + "/";
@@ -91,14 +79,20 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
     }
 
     public Stream OpenRead(StoredFile file) => storage.OpenRead(file.DiskPath);
+    /// <summary>Returnerar ström + MIME-typ för filens aktuella version.</summary>
+    public (Stream? Stream, string MimeType) OpenRead(StoredFile file)
+    {
+        var version            = file.CurrentVersion ?? 1;
+        var (content, mimeType) = versions.GetContent(file.Name, version);
+        if (content is null) return (null, "");
+        return (new MemoryStream(content, writable: false), mimeType);
+    }
 
     // ─── Mappar ──────────────────────────────────────────────────────────────
 
-    /// <summary>Skapar en mapp. Returnerar false om den redan finns.</summary>
     public bool CreateFolder(string name)
     {
-        if (GetByName(name) is not null)
-            return false;
+        if (GetByName(name) is not null) return false;
 
         var now = Now();
         EnsureParentFolders(name, now);
@@ -111,11 +105,10 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
             SELECT changes();
             """;
         cmd.Parameters.AddWithValue("$name", name);
-        cmd.Parameters.AddWithValue("$now", now);
+        cmd.Parameters.AddWithValue("$now",  now);
         return (long)(cmd.ExecuteScalar() ?? 0L) > 0;
     }
 
-    /// <summary>Skapar en mapp om den inte finns, uppdaterar Changed om den finns.</summary>
     public void UpsertFolder(string name)
     {
         var now = Now();
@@ -129,7 +122,7 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
             ON CONFLICT(Name) DO UPDATE SET Changed = $now;
             """;
         cmd.Parameters.AddWithValue("$name", name);
-        cmd.Parameters.AddWithValue("$now", now);
+        cmd.Parameters.AddWithValue("$now",  now);
         cmd.ExecuteNonQuery();
     }
 
@@ -153,18 +146,16 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
         using var con = db.CreateConnection();
         var cmd = con.CreateCommand();
         cmd.CommandText = "DELETE FROM Files WHERE Name = $name OR Name LIKE $prefix";
-        cmd.Parameters.AddWithValue("$name", name);
+        cmd.Parameters.AddWithValue("$name",   name);
         cmd.Parameters.AddWithValue("$prefix", name + "/%");
         cmd.ExecuteNonQuery();
     }
 
     // ─── Filer ───────────────────────────────────────────────────────────────
 
-    /// <summary>Skapar en ny fil. Returnerar false om den redan finns.</summary>
     public async Task<bool> TryCreateAsync(string name, Stream body)
     {
-        if (GetByName(name) is not null)
-            return false;
+        if (GetByName(name) is not null) return false;
 
         var now       = Now();
         var extension = Path.GetExtension(name);
@@ -189,9 +180,8 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
             cmdFile.Parameters.AddWithValue("$now",       now);
             cmdFile.Parameters.AddWithValue("$bytes",     bytes);
             cmdFile.Parameters.AddWithValue("$extension", extension);
-            var rows = (long)(cmdFile.ExecuteScalar() ?? 0L);
 
-            if (rows == 0)
+            if ((long)(cmdFile.ExecuteScalar() ?? 0L) == 0)
             {
                 tx.Rollback();
                 storage.DeleteIfExists(diskPath);
@@ -212,10 +202,10 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
 
     /// <summary>Skapar en ny version av filen (eller skapar filen om den inte finns).</summary>
     public async Task UpsertAsync(string name, Stream body)
+    public async Task UpsertAsync(string name, byte[] content, string mimeType)
     {
-        var now       = Now();
-        var extension = Path.GetExtension(name);
-
+        var now         = Now();
+        var extension   = Path.GetExtension(name);
         var existing    = GetByName(name);
         var nextVersion = (existing?.CurrentVersion ?? 0) + 1;
         var diskPath    = storage.GetVersionDiskPath(name, nextVersion);
@@ -251,7 +241,6 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
 
     // ─── Storlek ─────────────────────────────────────────────────────────────
 
-    /// <summary>Beräknar total storlek i bytes av allt i en mapp.</summary>
     public long GetFolderSize(string folderName)
     {
         using var con = db.CreateConnection();
@@ -286,15 +275,15 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
                 var cmdFiles = con.CreateCommand();
                 cmdFiles.Transaction = tx;
                 cmdFiles.CommandText = """
-                    UPDATE Files 
+                    UPDATE Files
                     SET Name = $newName || SUBSTR(Name, LENGTH($oldName) + 1),
                         Changed = $now
                     WHERE Name = $oldName OR Name LIKE $oldPrefix;
                     """;
-                cmdFiles.Parameters.AddWithValue("$oldName", oldName);
-                cmdFiles.Parameters.AddWithValue("$newName", newName);
+                cmdFiles.Parameters.AddWithValue("$oldName",   oldName);
+                cmdFiles.Parameters.AddWithValue("$newName",   newName);
                 cmdFiles.Parameters.AddWithValue("$oldPrefix", oldName + "/%");
-                cmdFiles.Parameters.AddWithValue("$now", now);
+                cmdFiles.Parameters.AddWithValue("$now",       now);
                 cmdFiles.ExecuteNonQuery();
 
                 var cmdVers = con.CreateCommand();
@@ -304,8 +293,8 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
                     SET FileName = $newName || SUBSTR(FileName, LENGTH($oldName) + 1)
                     WHERE FileName LIKE $oldPrefix OR FileName = $oldName;
                     """;
-                cmdVers.Parameters.AddWithValue("$oldName", oldName);
-                cmdVers.Parameters.AddWithValue("$newName", newName);
+                cmdVers.Parameters.AddWithValue("$oldName",   oldName);
+                cmdVers.Parameters.AddWithValue("$newName",   newName);
                 cmdVers.Parameters.AddWithValue("$oldPrefix", oldName + "/%");
                 cmdVers.ExecuteNonQuery();
             }
@@ -316,7 +305,7 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
                 cmdFile.CommandText = "UPDATE Files SET Name = $newName, Changed = $now WHERE Name = $oldName";
                 cmdFile.Parameters.AddWithValue("$oldName", oldName);
                 cmdFile.Parameters.AddWithValue("$newName", newName);
-                cmdFile.Parameters.AddWithValue("$now", now);
+                cmdFile.Parameters.AddWithValue("$now",     now);
                 cmdFile.ExecuteNonQuery();
 
                 var cmdVers = con.CreateCommand();
@@ -338,8 +327,7 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
 
     public void BulkDelete(IEnumerable<string> names)
     {
-        foreach (var name in names)
-            DeleteEntry(name);
+        foreach (var name in names) DeleteEntry(name);
     }
 
     public void BulkMove(IEnumerable<string> names, string targetFolder)
@@ -356,19 +344,14 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
 
     private static string Now() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
 
-    /// <summary>
-    /// Skapar föräldramappar i databasen.
-    /// "a/b/c/fil.txt" → skapar "a", "a/b" och "a/b/c".
-    /// </summary>
     private void EnsureParentFolders(string path, string now)
     {
         var parts = path.Split('/');
-        // Allt utom sista segmentet är föräldrar
         for (var i = 1; i < parts.Length; i++)
         {
             var folderName = string.Join("/", parts[..i]);
-            using var con = db.CreateConnection();
-            var cmd = con.CreateCommand();
+            using var con  = db.CreateConnection();
+            var cmd        = con.CreateCommand();
             cmd.CommandText = """
                 INSERT OR IGNORE INTO Files (Name, DiskPath, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
                 VALUES ($name, '', $now, $now, 0, 0, '', 0);
