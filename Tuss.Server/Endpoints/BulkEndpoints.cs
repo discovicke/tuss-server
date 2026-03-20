@@ -39,8 +39,10 @@ public static class BulkEndpoints
                     ? file.FileName
                     : $"{targetFolder}/{file.FileName}";
 
-                await using var stream = file.OpenReadStream();
-                await files.UpsertAsync(path, stream);
+                using var ms = new MemoryStream();
+                await file.CopyToAsync(ms);
+                var mimeType = file.ContentType ?? "application/octet-stream";
+                await files.UpsertAsync(path, ms.ToArray(), mimeType);
             }
 
             return Results.Ok();
