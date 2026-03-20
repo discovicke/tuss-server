@@ -35,8 +35,11 @@ public static class FileEndpoints
 
             if (entry.IsFile)
             {
+                var (stream, mimeType) = files.OpenRead(entry);
+                if (stream is null) return Results.NotFound();
+
                 FileDtoMapper.ApplyHeaders(context, entry);
-                return Results.Stream(files.OpenRead(entry), "application/octet-stream");
+                return Results.Stream(stream, mimeType);
             }
 
             var children = files.GetDirectChildren(path);
@@ -63,7 +66,8 @@ public static class FileEndpoints
                 return created ? Results.Ok() : Results.Conflict();
             }
 
-            var fileCreated = await files.TryCreateAsync(path, context.Request.Body);
+            var (content, mimeType) = await context.Request.ReadFileContentAsync(path);
+            var fileCreated = await files.TryCreateAsync(path, content, mimeType);
             return fileCreated ? Results.Ok() : Results.Conflict();
         });
 
@@ -76,7 +80,8 @@ public static class FileEndpoints
                 return Results.Ok();
             }
 
-            await files.UpsertAsync(path, context.Request.Body);
+            var (content, mimeType) = await context.Request.ReadFileContentAsync(path);
+            await files.UpsertAsync(path, content, mimeType);
             return Results.Ok();
         });
 
