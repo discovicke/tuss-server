@@ -1,110 +1,85 @@
-﻿using Microsoft.Data.Sqlite;
+﻿using Microsoft.EntityFrameworkCore;
 using Tuss.Server.Models;
 
 namespace Tuss.Server.Services;
 
-public class FileRepository(DatabaseService db, VersionRepository versions)
+public class FileRepository(AppDbContext db, VersionRepository versions)
 {
-    // ─── Mapping ─────────────────────────────────────────────────────────────
-
-    private static StoredFile MapRow(SqliteDataReader r) => new()
-    {
-        Name           = r.GetString(0),
-        Created        = r.GetString(1),
-        Changed        = r.GetString(2),
-        IsFile         = r.GetBoolean(3),
-        Bytes          = r.GetInt64(4),
-        Extension      = r.GetString(5),
-        CurrentVersion = r.IsDBNull(6) ? null : r.GetInt32(6),
-    };
-
-    private const string SelectColumns =
-        "Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion";
-
-    // ─── Queries ─────────────────────────────────────────────────────────────
-
     public List<StoredFile> GetAll()
     {
-        using var con = db.CreateConnection();
-        var cmd = con.CreateCommand();
-        cmd.CommandText = $"SELECT {SelectColumns} FROM Files ORDER BY IsFile, Name";
-        var list = new List<StoredFile>();
-        using var r = cmd.ExecuteReader();
-        while (r.Read()) list.Add(MapRow(r));
-        return list;
+        return db.Files
+            .AsNoTracking()
+            .OrderBy(f => f.IsFile)
+            .ThenBy(f => f.Name)
+            .ToList();
     }
 
     public List<StoredFile> GetDirectChildren(string folderName)
     {
         var prefix = folderName + "/";
-        using var con = db.CreateConnection();
-        var cmd = con.CreateCommand();
-        cmd.CommandText = $"SELECT {SelectColumns} FROM Files WHERE Name LIKE $prefix ORDER BY IsFile, Name";
-        cmd.Parameters.AddWithValue("$prefix", prefix + "%");
+        var allChildren = db.Files
+            .AsNoTracking()
+            .Where(f => f.Name.StartsWith(prefix))
+            .OrderBy(f => f.IsFile)
+            .ThenBy(f => f.Name)
+            .ToList();
+
         var list = new List<StoredFile>();
-        using var r = cmd.ExecuteReader();
-        while (r.Read())
+        foreach (var item in allChildren)
         {
-            var item         = MapRow(r);
             var relativeName = item.Name[prefix.Length..];
-            var slashIndex   = relativeName.IndexOf('/');
+            var slashIndex = relativeName.IndexOf('/');
             if (slashIndex == -1 || slashIndex == relativeName.Length - 1)
                 list.Add(item);
         }
+
         return list;
     }
 
     public List<StoredFile> GetAllInFolder(string folderName)
     {
         var prefix = folderName + "/";
-        using var con = db.CreateConnection();
-        var cmd = con.CreateCommand();
-        cmd.CommandText = $"SELECT {SelectColumns} FROM Files WHERE Name LIKE $prefix ORDER BY IsFile, Name";
-        cmd.Parameters.AddWithValue("$prefix", prefix + "%");
-        var list = new List<StoredFile>();
-        using var r = cmd.ExecuteReader();
-        while (r.Read()) list.Add(MapRow(r));
-        return list;
+        return db.Files
+            .AsNoTracking()
+            .Where(f => f.Name.StartsWith(prefix))
+            .OrderBy(f => f.IsFile)
+            .ThenBy(f => f.Name)
+            .ToList();
     }
 
     public StoredFile? GetByName(string name)
     {
-        using var con = db.CreateConnection();
-        var cmd = con.CreateCommand();
-        cmd.CommandText = $"SELECT {SelectColumns} FROM Files WHERE Name = $name";
-        cmd.Parameters.AddWithValue("$name", name);
-        using var r = cmd.ExecuteReader();
-        return r.Read() ? MapRow(r) : null;
+        return db.Files.AsNoTracking().FirstOrDefault(f => f.Name == name);
     }
 
-    /// <summary>Returnerar ström + MIME-typ för filens aktuella version.</summary>
     public (Stream? Stream, string MimeType) OpenRead(StoredFile file)
     {
-        var version            = file.CurrentVersion ?? 1;
-        var (content, mimeType) = versions.GetContent(file.Name, version);
-        if (content is null) return (null, "");
-        return (new MemoryStream(content, writable: false), mimeType);
+        var version = file.CurrentVersion ?? 1;
+        var (content, mimeType) = versions.GetContent(file.Id, version);
+        return content is null ? (null, "") : (new MemoryStream(content, writable: false), mimeType);
     }
-
-    // ─── Mappar ──────────────────────────────────────────────────────────────
 
     public bool CreateFolder(string name)
     {
-        if (GetByName(name) is not null) return false;
+        if (db.Files.Any(f => f.Name == name))
+            return false;
 
         var now = Now();
         EnsureParentFolders(name, now);
 
-        using var con = db.CreateConnection();
-        var cmd = con.CreateCommand();
-        cmd.CommandText = """
-            INSERT OR IGNORE INTO Files (Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
-            VALUES ($name, $now, $now, 0, 0, '', 0);
-            SELECT changes();
-            """;
-        cmd.Parameters.AddWithValue("$name", name);
-        cmd.Parameters.AddWithValue("$now",  now);
-        return (long)(cmd.ExecuteScalar() ?? 0L) > 0;
+        db.Files.Add(new StoredFile
+        {
+            Name = name,
+            Created = now,
+            Changed = now,
+            IsFile = false,
+            Bytes = 0,
+            Extension = "",
+            CurrentVersion = 0,
+        });
+
+        db.SaveChanges();
+        return true;
     }
 
     public void UpsertFolder(string name)
@@ -112,185 +87,151 @@ public class FileRepository(DatabaseService db, VersionRepository versions)
         var now = Now();
         EnsureParentFolders(name, now);
 
-        using var con = db.CreateConnection();
-        var cmd = con.CreateCommand();
-        cmd.CommandText = """
-            INSERT INTO Files (Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
-            VALUES ($name, $now, $now, 0, 0, '', 0)
-            ON CONFLICT(Name) DO UPDATE SET Changed = $now;
-            """;
-        cmd.Parameters.AddWithValue("$name", name);
-        cmd.Parameters.AddWithValue("$now",  now);
-        cmd.ExecuteNonQuery();
+        var existing = db.Files.FirstOrDefault(f => f.Name == name);
+        if (existing is null)
+        {
+            db.Files.Add(new StoredFile
+            {
+                Name = name,
+                Created = now,
+                Changed = now,
+                IsFile = false,
+                Bytes = 0,
+                Extension = "",
+                CurrentVersion = 0,
+            });
+        }
+        else
+        {
+            existing.Changed = now;
+        }
+
+        db.SaveChanges();
     }
 
     public void DeleteEntry(string name)
     {
-        if (GetByName(name) is null) return;
-        using var con = db.CreateConnection();
-        var cmd = con.CreateCommand();
-        cmd.CommandText = "DELETE FROM Files WHERE Name = $name OR Name LIKE $prefix";
-        cmd.Parameters.AddWithValue("$name",   name);
-        cmd.Parameters.AddWithValue("$prefix", name + "/%");
-        cmd.ExecuteNonQuery();
-    }
+        var prefix = name + "/";
+        var entries = db.Files.Where(f => f.Name == name || f.Name.StartsWith(prefix)).ToList();
+        if (entries.Count == 0)
+            return;
 
-    // ─── Filer ───────────────────────────────────────────────────────────────
+        var fileIds = entries.Where(e => e.IsFile).Select(e => e.Id).ToList();
+        var versionRows = db.Versions.Where(v => fileIds.Contains(v.FileId)).ToList();
+        db.Versions.RemoveRange(versionRows);
+        db.Files.RemoveRange(entries);
+        db.SaveChanges();
+    }
 
     public async Task<bool> TryCreateAsync(string name, byte[] content, string mimeType)
     {
-        if (GetByName(name) is not null) return false;
+        if (await db.Files.AnyAsync(f => f.Name == name))
+            return false;
 
-        var now       = Now();
+        var now = Now();
         var extension = Path.GetExtension(name);
-        var bytes     = (long)content.Length;
+        var bytes = (long)content.Length;
 
         EnsureParentFolders(name, now);
 
-        using var con = db.CreateConnection();
-        using var tx  = con.BeginTransaction();
-        try
+        var newFile = new StoredFile
         {
-            var cmdFile = con.CreateCommand();
-            cmdFile.Transaction = tx;
-            cmdFile.CommandText = """
-                INSERT OR IGNORE INTO Files (Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
-                VALUES ($name, $now, $now, 1, $bytes, $extension, 1);
-                SELECT changes();
-                """;
-            cmdFile.Parameters.AddWithValue("$name",      name);
-            cmdFile.Parameters.AddWithValue("$now",       now);
-            cmdFile.Parameters.AddWithValue("$bytes",     bytes);
-            cmdFile.Parameters.AddWithValue("$extension", extension);
+            Name = name,
+            Created = now,
+            Changed = now,
+            IsFile = true,
+            Bytes = bytes,
+            Extension = extension,
+            CurrentVersion = 1,
+        };
+        db.Files.Add(newFile);
 
-            if ((long)(cmdFile.ExecuteScalar() ?? 0L) == 0)
-            {
-                tx.Rollback();
-                return false;
-            }
+        await db.SaveChangesAsync();
 
-            versions.InsertVersion(con, tx, name, 1, content, mimeType, now, bytes);
-            tx.Commit();
-            return true;
-        }
-        catch
-        {
-            tx.Rollback();
-            throw;
-        }
+        versions.InsertVersion(newFile.Id, name, 1, content, mimeType, now, bytes);
+        await db.SaveChangesAsync();
+        return true;
     }
 
     public async Task UpsertAsync(string name, byte[] content, string mimeType)
     {
-        var now         = Now();
-        var extension   = Path.GetExtension(name);
-        var existing    = GetByName(name);
-        var nextVersion = (existing?.CurrentVersion ?? 0) + 1;
-        var bytes       = (long)content.Length;
+        var now = Now();
+        var extension = Path.GetExtension(name);
+        var bytes = (long)content.Length;
 
         EnsureParentFolders(name, now);
 
-        using var con = db.CreateConnection();
-        using var tx  = con.BeginTransaction();
+        var existing = await db.Files.FirstOrDefaultAsync(f => f.Name == name);
+        var nextVersion = (existing?.CurrentVersion ?? 0) + 1;
 
-        var cmdFile = con.CreateCommand();
-        cmdFile.Transaction = tx;
-        cmdFile.CommandText = """
-            INSERT INTO Files (Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
-            VALUES ($name, $now, $now, 1, $bytes, $extension, $version)
-            ON CONFLICT(Name) DO UPDATE SET
-                Changed        = $now,
-                Bytes          = $bytes,
-                CurrentVersion = $version;
-            """;
-        cmdFile.Parameters.AddWithValue("$name",      name);
-        cmdFile.Parameters.AddWithValue("$now",       now);
-        cmdFile.Parameters.AddWithValue("$bytes",     bytes);
-        cmdFile.Parameters.AddWithValue("$extension", extension);
-        cmdFile.Parameters.AddWithValue("$version",   nextVersion);
-        cmdFile.ExecuteNonQuery();
+        if (existing is null)
+        {
+            existing = new StoredFile
+            {
+                Name = name,
+                Created = now,
+                Changed = now,
+                IsFile = true,
+                Bytes = bytes,
+                Extension = extension,
+                CurrentVersion = nextVersion,
+            };
+            db.Files.Add(existing);
+            await db.SaveChangesAsync();
+        }
+        else
+        {
+            existing.Changed = now;
+            existing.Bytes = bytes;
+            existing.Extension = extension;
+            existing.CurrentVersion = nextVersion;
+            existing.IsFile = true;
+        }
 
-        versions.InsertVersion(con, tx, name, nextVersion, content, mimeType, now, bytes);
-        tx.Commit();
+        versions.InsertVersion(existing.Id, name, nextVersion, content, mimeType, now, bytes);
+        await db.SaveChangesAsync();
     }
-
-    // ─── Storlek ─────────────────────────────────────────────────────────────
 
     public long GetFolderSize(string folderName)
     {
-        using var con = db.CreateConnection();
-        var cmd = con.CreateCommand();
-        cmd.CommandText = "SELECT COALESCE(SUM(Bytes), 0) FROM Files WHERE Name LIKE $prefix AND IsFile = 1";
-        cmd.Parameters.AddWithValue("$prefix", folderName + "/%");
-        return (long)(cmd.ExecuteScalar() ?? 0L);
+        var prefix = folderName + "/";
+        return db.Files
+            .AsNoTracking()
+            .Where(f => f.Name.StartsWith(prefix) && f.IsFile)
+            .Sum(f => (long?)f.Bytes) ?? 0L;
     }
-
-    // ─── Flytt & Bulk ────────────────────────────────────────────────────────
 
     public void MoveEntry(string oldName, string newName)
     {
         if (oldName == newName) return;
-        var entry = GetByName(oldName);
+
+        var entry = db.Files.FirstOrDefault(f => f.Name == oldName);
         if (entry is null) return;
 
         var now = Now();
         EnsureParentFolders(newName, now);
 
-        using var con = db.CreateConnection();
-        using var tx  = con.BeginTransaction();
+        using var tx = db.Database.BeginTransaction();
         try
         {
-            var deferFk = con.CreateCommand();
-            deferFk.Transaction = tx;
-            deferFk.CommandText = "PRAGMA defer_foreign_keys = ON;";
-            deferFk.ExecuteNonQuery();
-
             if (!entry.IsFile)
             {
-                var cmdFiles = con.CreateCommand();
-                cmdFiles.Transaction = tx;
-                cmdFiles.CommandText = """
-                    UPDATE Files
-                    SET Name = $newName || SUBSTR(Name, LENGTH($oldName) + 1),
-                        Changed = $now
-                    WHERE Name = $oldName OR Name LIKE $oldPrefix;
-                    """;
-                cmdFiles.Parameters.AddWithValue("$oldName",   oldName);
-                cmdFiles.Parameters.AddWithValue("$newName",   newName);
-                cmdFiles.Parameters.AddWithValue("$oldPrefix", oldName + "/%");
-                cmdFiles.Parameters.AddWithValue("$now",       now);
-                cmdFiles.ExecuteNonQuery();
-
-                var cmdVers = con.CreateCommand();
-                cmdVers.Transaction = tx;
-                cmdVers.CommandText = """
-                    UPDATE Versions
-                    SET FileName = $newName || SUBSTR(FileName, LENGTH($oldName) + 1)
-                    WHERE FileName LIKE $oldPrefix OR FileName = $oldName;
-                    """;
-                cmdVers.Parameters.AddWithValue("$oldName",   oldName);
-                cmdVers.Parameters.AddWithValue("$newName",   newName);
-                cmdVers.Parameters.AddWithValue("$oldPrefix", oldName + "/%");
-                cmdVers.ExecuteNonQuery();
+                var oldPrefix = oldName + "/";
+                var fileRows = db.Files.Where(f => f.Name == oldName || f.Name.StartsWith(oldPrefix)).ToList();
+                foreach (var file in fileRows)
+                {
+                    var suffix = file.Name == oldName ? "" : file.Name[oldName.Length..];
+                    file.Name = newName + suffix;
+                    file.Changed = now;
+                }
             }
             else
             {
-                var cmdFile = con.CreateCommand();
-                cmdFile.Transaction = tx;
-                cmdFile.CommandText = "UPDATE Files SET Name = $newName, Changed = $now WHERE Name = $oldName";
-                cmdFile.Parameters.AddWithValue("$oldName", oldName);
-                cmdFile.Parameters.AddWithValue("$newName", newName);
-                cmdFile.Parameters.AddWithValue("$now",     now);
-                cmdFile.ExecuteNonQuery();
-
-                var cmdVers = con.CreateCommand();
-                cmdVers.Transaction = tx;
-                cmdVers.CommandText = "UPDATE Versions SET FileName = $newName WHERE FileName = $oldName";
-                cmdVers.Parameters.AddWithValue("$oldName", oldName);
-                cmdVers.Parameters.AddWithValue("$newName", newName);
-                cmdVers.ExecuteNonQuery();
+                entry.Name = newName;
+                entry.Changed = now;
             }
 
+            db.SaveChanges();
             tx.Commit();
         }
         catch
@@ -302,7 +243,8 @@ public class FileRepository(DatabaseService db, VersionRepository versions)
 
     public void BulkDelete(IEnumerable<string> names)
     {
-        foreach (var name in names) DeleteEntry(name);
+        foreach (var name in names)
+            DeleteEntry(name);
     }
 
     public void BulkMove(IEnumerable<string> names, string targetFolder)
@@ -310,12 +252,12 @@ public class FileRepository(DatabaseService db, VersionRepository versions)
         foreach (var name in names)
         {
             var shortName = name.Contains('/') ? name[(name.LastIndexOf('/') + 1)..] : name;
-            var newName   = string.IsNullOrEmpty(targetFolder) ? shortName : $"{targetFolder}/{shortName}";
+            var newName = string.IsNullOrEmpty(targetFolder) 
+                ? shortName 
+                : $"{targetFolder}/{shortName}";
             MoveEntry(name, newName);
         }
     }
-
-    // ─── Helpers ─────────────────────────────────────────────────────────────
 
     private static string Now() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");
 
@@ -325,15 +267,19 @@ public class FileRepository(DatabaseService db, VersionRepository versions)
         for (var i = 1; i < parts.Length; i++)
         {
             var folderName = string.Join("/", parts[..i]);
-            using var con  = db.CreateConnection();
-            var cmd        = con.CreateCommand();
-            cmd.CommandText = """
-                INSERT OR IGNORE INTO Files (Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
-                VALUES ($name, $now, $now, 0, 0, '', 0);
-                """;
-            cmd.Parameters.AddWithValue("$name", folderName);
-            cmd.Parameters.AddWithValue("$now",  now);
-            cmd.ExecuteNonQuery();
+            if (db.Files.Any(f => f.Name == folderName))
+                continue;
+
+            db.Files.Add(new StoredFile
+            {
+                Name = folderName,
+                Created = now,
+                Changed = now,
+                IsFile = false,
+                Bytes = 0,
+                Extension = "",
+                CurrentVersion = 0,
+            });
         }
     }
 }
