@@ -1,4 +1,5 @@
 using Tuss.Server.Endpoints;
+using Microsoft.EntityFrameworkCore;
 using Tuss.Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,16 +13,20 @@ builder.Services.AddOpenApi();
 builder.Services.AddCors();
 
 
-// Registrera databasen som en singleton – samma instans används överallt
+// Registrera databasen och repositories
 var dbPath = Path.Combine(builder.Environment.ContentRootPath, "tuss.db");
-builder.Services.AddSingleton(new DatabaseService(dbPath));
-builder.Services.AddSingleton<VersionRepository>();
-builder.Services.AddSingleton<FileRepository>();
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite($"Data Source={dbPath}"));
+builder.Services.AddScoped<DatabaseService>();
+builder.Services.AddScoped<VersionRepository>();
+builder.Services.AddScoped<FileRepository>();
 
 var app = builder.Build();
 
 // Skapa tabellerna om de inte finns (körs en gång vid uppstart)
-app.Services.GetRequiredService<DatabaseService>().Initialize();
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<DatabaseService>().Initialize();
+}
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
 
