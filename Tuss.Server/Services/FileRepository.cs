@@ -3,24 +3,23 @@ using Tuss.Server.Models;
 
 namespace Tuss.Server.Services;
 
-public class FileRepository(DatabaseService db, FileStorageService storage, VersionRepository versions)
+public class FileRepository(DatabaseService db, VersionRepository versions)
 {
     // ─── Mapping ─────────────────────────────────────────────────────────────
 
     private static StoredFile MapRow(SqliteDataReader r) => new()
     {
         Name           = r.GetString(0),
-        DiskPath       = r.GetString(1),
-        Created        = r.GetString(2),
-        Changed        = r.GetString(3),
-        IsFile         = r.GetBoolean(4),
-        Bytes          = r.GetInt64(5),
-        Extension      = r.GetString(6),
-        CurrentVersion = r.IsDBNull(7) ? null : r.GetInt32(7),
+        Created        = r.GetString(1),
+        Changed        = r.GetString(2),
+        IsFile         = r.GetBoolean(3),
+        Bytes          = r.GetInt64(4),
+        Extension      = r.GetString(5),
+        CurrentVersion = r.IsDBNull(6) ? null : r.GetInt32(6),
     };
 
     private const string SelectColumns =
-        "Name, DiskPath, Created, Changed, IsFile, Bytes, Extension, CurrentVersion";
+        "Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion";
 
     // ─── Queries ─────────────────────────────────────────────────────────────
 
@@ -78,7 +77,6 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
         return r.Read() ? MapRow(r) : null;
     }
 
-    public Stream OpenRead(StoredFile file) => storage.OpenRead(file.DiskPath);
     /// <summary>Returnerar ström + MIME-typ för filens aktuella version.</summary>
     public (Stream? Stream, string MimeType) OpenRead(StoredFile file)
     {
@@ -100,8 +98,8 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
         using var con = db.CreateConnection();
         var cmd = con.CreateCommand();
         cmd.CommandText = """
-            INSERT OR IGNORE INTO Files (Name, DiskPath, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
-            VALUES ($name, '', $now, $now, 0, 0, '', 0);
+            INSERT OR IGNORE INTO Files (Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
+            VALUES ($name, $now, $now, 0, 0, '', 0);
             SELECT changes();
             """;
         cmd.Parameters.AddWithValue("$name", name);
@@ -117,8 +115,8 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
         using var con = db.CreateConnection();
         var cmd = con.CreateCommand();
         cmd.CommandText = """
-            INSERT INTO Files (Name, DiskPath, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
-            VALUES ($name, '', $now, $now, 0, 0, '', 0)
+            INSERT INTO Files (Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
+            VALUES ($name, $now, $now, 0, 0, '', 0)
             ON CONFLICT(Name) DO UPDATE SET Changed = $now;
             """;
         cmd.Parameters.AddWithValue("$name", name);
@@ -126,23 +124,9 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
         cmd.ExecuteNonQuery();
     }
 
-    /// <summary>Tar bort en fil/mapp och allt under den (inklusive versioner på disk).</summary>
     public void DeleteEntry(string name)
     {
-        var entry = GetByName(name);
-        if (entry is null) return;
-
-        // Radera fysiska filer från disk
-        var filesToClean = entry.IsFile
-            ? new List<StoredFile> { entry }
-            : GetAllInFolder(name).Where(c => c.IsFile).ToList();
-
-        foreach (var file in filesToClean)
-        {
-            foreach (var v in versions.GetVersions(file.Name))
-                storage.DeleteIfExists(v.DiskPath);
-        }
-
+        if (GetByName(name) is null) return;
         using var con = db.CreateConnection();
         var cmd = con.CreateCommand();
         cmd.CommandText = "DELETE FROM Files WHERE Name = $name OR Name LIKE $prefix";
@@ -153,16 +137,15 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
 
     // ─── Filer ───────────────────────────────────────────────────────────────
 
-    public async Task<bool> TryCreateAsync(string name, Stream body)
+    public async Task<bool> TryCreateAsync(string name, byte[] content, string mimeType)
     {
         if (GetByName(name) is not null) return false;
 
         var now       = Now();
         var extension = Path.GetExtension(name);
-        var diskPath  = storage.GetVersionDiskPath(name, 1);
+        var bytes     = (long)content.Length;
 
         EnsureParentFolders(name, now);
-        var bytes = await storage.SaveToDiskAsync(diskPath, body);
 
         using var con = db.CreateConnection();
         using var tx  = con.BeginTransaction();
@@ -171,12 +154,11 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
             var cmdFile = con.CreateCommand();
             cmdFile.Transaction = tx;
             cmdFile.CommandText = """
-                INSERT OR IGNORE INTO Files (Name, DiskPath, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
-                VALUES ($name, $diskPath, $now, $now, 1, $bytes, $extension, 1);
+                INSERT OR IGNORE INTO Files (Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
+                VALUES ($name, $now, $now, 1, $bytes, $extension, 1);
                 SELECT changes();
                 """;
             cmdFile.Parameters.AddWithValue("$name",      name);
-            cmdFile.Parameters.AddWithValue("$diskPath",  diskPath);
             cmdFile.Parameters.AddWithValue("$now",       now);
             cmdFile.Parameters.AddWithValue("$bytes",     bytes);
             cmdFile.Parameters.AddWithValue("$extension", extension);
@@ -184,34 +166,29 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
             if ((long)(cmdFile.ExecuteScalar() ?? 0L) == 0)
             {
                 tx.Rollback();
-                storage.DeleteIfExists(diskPath);
                 return false;
             }
 
-            versions.InsertVersion(con, tx, name, 1, diskPath, now, bytes);
+            versions.InsertVersion(con, tx, name, 1, content, mimeType, now, bytes);
             tx.Commit();
             return true;
         }
         catch
         {
             tx.Rollback();
-            storage.DeleteIfExists(diskPath);
             throw;
         }
     }
 
-    /// <summary>Skapar en ny version av filen (eller skapar filen om den inte finns).</summary>
-    public async Task UpsertAsync(string name, Stream body)
     public async Task UpsertAsync(string name, byte[] content, string mimeType)
     {
         var now         = Now();
         var extension   = Path.GetExtension(name);
         var existing    = GetByName(name);
         var nextVersion = (existing?.CurrentVersion ?? 0) + 1;
-        var diskPath    = storage.GetVersionDiskPath(name, nextVersion);
+        var bytes       = (long)content.Length;
 
         EnsureParentFolders(name, now);
-        var bytes = await storage.SaveToDiskAsync(diskPath, body);
 
         using var con = db.CreateConnection();
         using var tx  = con.BeginTransaction();
@@ -219,23 +196,21 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
         var cmdFile = con.CreateCommand();
         cmdFile.Transaction = tx;
         cmdFile.CommandText = """
-            INSERT INTO Files (Name, DiskPath, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
-            VALUES ($name, $diskPath, $now, $now, 1, $bytes, $extension, $version)
+            INSERT INTO Files (Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
+            VALUES ($name, $now, $now, 1, $bytes, $extension, $version)
             ON CONFLICT(Name) DO UPDATE SET
-                DiskPath       = $diskPath,
                 Changed        = $now,
                 Bytes          = $bytes,
                 CurrentVersion = $version;
             """;
         cmdFile.Parameters.AddWithValue("$name",      name);
-        cmdFile.Parameters.AddWithValue("$diskPath",  diskPath);
         cmdFile.Parameters.AddWithValue("$now",       now);
         cmdFile.Parameters.AddWithValue("$bytes",     bytes);
         cmdFile.Parameters.AddWithValue("$extension", extension);
         cmdFile.Parameters.AddWithValue("$version",   nextVersion);
         cmdFile.ExecuteNonQuery();
 
-        versions.InsertVersion(con, tx, name, nextVersion, diskPath, now, bytes);
+        versions.InsertVersion(con, tx, name, nextVersion, content, mimeType, now, bytes);
         tx.Commit();
     }
 
@@ -353,8 +328,8 @@ public class FileRepository(DatabaseService db, FileStorageService storage, Vers
             using var con  = db.CreateConnection();
             var cmd        = con.CreateCommand();
             cmd.CommandText = """
-                INSERT OR IGNORE INTO Files (Name, DiskPath, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
-                VALUES ($name, '', $now, $now, 0, 0, '', 0);
+                INSERT OR IGNORE INTO Files (Name, Created, Changed, IsFile, Bytes, Extension, CurrentVersion)
+                VALUES ($name, $now, $now, 0, 0, '', 0);
                 """;
             cmd.Parameters.AddWithValue("$name", folderName);
             cmd.Parameters.AddWithValue("$now",  now);
