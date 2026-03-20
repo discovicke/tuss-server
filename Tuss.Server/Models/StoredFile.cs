@@ -2,6 +2,7 @@
 
 public class StoredFile
 {
+    public long Id { get; set; }
     public string Name { get; set; } = "";
     public string Created { get; set; } = "";
     public string Changed { get; set; } = "";
