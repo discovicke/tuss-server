@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, HostListener } from '@angular/core';
+import { Component, inject, signal, OnInit, HostListener, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
@@ -77,6 +77,14 @@ export class FileBrowserComponent implements OnInit {
   previewUrl = signal<string | null>(null);
   previewName = signal('');
 
+  constructor() {
+    effect(() => {
+      this.nav.currentPath();
+      this.nav.isTrash();
+      this.load();
+    });
+  }
+
   @HostListener('window:keydown', ['$event'])
   onKeyDown(e: KeyboardEvent) {
     const isInput = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
@@ -96,7 +104,7 @@ export class FileBrowserComponent implements OnInit {
     }
   }
 
-  ngOnInit() { this.load(); }
+  ngOnInit() { }
 
   load() {
     this.loading.set(true);
@@ -279,24 +287,25 @@ export class FileBrowserComponent implements OnInit {
     this.previewUrl.set(null);
     this.previewName.set('');
   }
-// ── Drag & drop ──────────────────────────────────────────────────────────
-onDragStart(entry: StoredFile, e: DragEvent) {
-  this.draggedEntry.set(entry);
-  e.dataTransfer?.setData('application/x-tuss-entry', entry.name);
-  if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-}
 
-onDragOver(e: DragEvent) {
-  e.preventDefault();
-  e.stopPropagation();
-  this.isDragOver.set(true);
-}
+  // ── Drag & drop ──────────────────────────────────────────────────────────
+  onDragStart(entry: StoredFile, e: DragEvent) {
+    this.draggedEntry.set(entry);
+    e.dataTransfer?.setData('application/x-tuss-entry', entry.name);
+    if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+  }
 
-onDragLeave(e: DragEvent) {
-  e.preventDefault();
-  e.stopPropagation();
-  this.isDragOver.set(false);
-}
+  onDragOver(e: DragEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    this.isDragOver.set(true);
+  }
+
+  onDragLeave(e: DragEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    this.isDragOver.set(false);
+  }
 
   onDrop(e: DragEvent) {
     e.preventDefault();
@@ -346,16 +355,16 @@ onDragLeave(e: DragEvent) {
     }
   }
 
-onDragOverRow(e: DragEvent, entry: StoredFile) {
-  if (entry.file) return;
-  e.preventDefault();
-  e.stopPropagation();
-  this.dropTarget.set(entry.name);
-}
+  onDragOverRow(e: DragEvent, entry: StoredFile) {
+    if (entry.file) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.dropTarget.set(entry.name);
+  }
 
-onDragLeaveRow(e: DragEvent) {
-  this.dropTarget.set(null);
-}
+  onDragLeaveRow(e: DragEvent) {
+    this.dropTarget.set(null);
+  }
 
   onDropOnFolder(e: DragEvent, targetEntry: StoredFile) {
     if (targetEntry.file) return;
@@ -445,8 +454,6 @@ onDragLeaveRow(e: DragEvent) {
     this.versionsId.set(null);
     this.currentVersions.set([]); 
   }
-
-  closeVersions() { this.versionsFor.set(null); this.currentVersions.set([]); }
 
   onRestored() {
     this.load();

@@ -17,6 +17,7 @@ builder.Services.AddCors();
 var dbPath = Path.Combine(builder.Environment.ContentRootPath, "tuss.db");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite($"Data Source={dbPath}"));
 builder.Services.AddScoped<DatabaseService>();
+builder.Services.AddScoped<DiffService>();
 builder.Services.AddScoped<VersionRepository>();
 builder.Services.AddScoped<FileRepository>();
 

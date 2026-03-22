@@ -239,10 +239,12 @@ public class FileRepository(AppDbContext db, VersionRepository versions, DiffSer
                 IsFile = true,
                 Bytes = bytes,
                 Extension = extension,
-                CurrentVersion = nextVersion,
+                CurrentVersion = 1,
             };
             db.Files.Add(existing);
             await db.SaveChangesAsync();
+            
+            versions.InsertVersion(existing.Id, name, 1, content, mimeType, now, bytes, false);
         }
         else
         {
