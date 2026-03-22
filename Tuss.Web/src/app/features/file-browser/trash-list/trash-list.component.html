@@ -1,0 +1,36 @@
+﻿<div class="card">
+  @if (store.trashEntries().length === 0) {
+    <div class="empty-state">
+      <h2 class="font-serif">Papperskorgen är tom</h2>
+      <p>Raderade filer hamnar här och kan återställas.</p>
+    </div>
+  } @else {
+    <div class="file-list">
+      <div class="file-row file-header">
+        <span class="file-icon"></span>
+        <span class="file-name">Namn</span>
+        <span class="file-meta file-meta-size">Storlek</span>
+        <span class="file-meta file-meta-date">Raderad</span>
+        <span class="file-actions"></span>
+      </div>
+      @for (item of store.trashEntries(); track item.id) {
+        <div class="file-row">
+          <span class="file-icon"><icon-file [size]="15" /></span>
+          <span class="file-name">{{ item.name }}</span>
+          <span class="file-meta file-meta-size">
+                @if (item.isFile) { {{ item.bytes | fileSize }} }
+              </span>
+          <span class="file-meta file-meta-date">{{ item.deletedAt }}</span>
+          <span class="file-actions">
+                <button class="btn btn-ghost btn-icon btn-sm" (click)="store.restoreFromTrash(item)" title="Återställ">
+                  <icon-reset [size]="15" />
+                </button>
+                <button class="btn btn-ghost btn-icon btn-sm action-danger" (click)="store.hardDelete(item)" title="Radera permanent">
+                  <icon-trash [size]="15" />
+                </button>
+              </span>
+        </div>
+      }
+    </div>
+  }
+</div>
