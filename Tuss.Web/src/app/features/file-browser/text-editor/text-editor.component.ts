@@ -11,7 +11,7 @@ import { EditorState, Extension } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { syntaxHighlighting, defaultHighlightStyle, bracketMatching } from '@codemirror/language';
-import { oneDark } from '@codemirror/theme-one-dark';
+import { tussTheme, tussHighlightStyle } from '../../../shared/codemirror/tuss-theme';
 
 @Component({
   selector: 'app-text-editor',
@@ -89,8 +89,6 @@ export class TextEditorComponent implements OnDestroy {
   private initEditor(content: string) {
     this.view?.destroy();
 
-    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
     const extensions: Extension[] = [
       lineNumbers(),
       highlightActiveLine(),
@@ -98,6 +96,7 @@ export class TextEditorComponent implements OnDestroy {
       history(),
       bracketMatching(),
       syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+      tussHighlightStyle,
       keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
       EditorView.lineWrapping,
       EditorView.updateListener.of(update => {
@@ -105,12 +104,8 @@ export class TextEditorComponent implements OnDestroy {
           this.dirty.set(this.view!.state.doc.toString() !== this.originalContent);
         }
       }),
-      tussEditorTheme,
+      tussTheme,
     ];
-
-    if (isDark) {
-      extensions.push(oneDark);
-    }
 
     const lang = languageFromExtension(this.extension());
     if (lang) extensions.push(lang);
@@ -165,25 +160,4 @@ export class TextEditorComponent implements OnDestroy {
   }
 }
 
-/** Minimal tema för att matcha Tuss designsystem */
-const tussEditorTheme = EditorView.theme({
-  '&': {
-    fontSize: '14px',
-    fontFamily: "'JetBrains Mono', monospace",
-    height: '100%',
-  },
-  '.cm-content': {
-    padding: '8px 0',
-  },
-  '.cm-gutters': {
-    borderRight: 'none',
-    opacity: '0.6',
-  },
-  '.cm-scroller': {
-    overflow: 'auto',
-  },
-  '&.cm-focused': {
-    outline: 'none',
-  },
-});
 

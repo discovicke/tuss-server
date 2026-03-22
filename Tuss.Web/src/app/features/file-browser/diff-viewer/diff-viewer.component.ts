@@ -11,7 +11,7 @@ import { EditorState, Extension } from '@codemirror/state';
 import { EditorView, lineNumbers } from '@codemirror/view';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
 import { MergeView } from '@codemirror/merge';
-import { oneDark } from '@codemirror/theme-one-dark';
+import { tussTheme, tussHighlightStyle } from '../../../shared/codemirror/tuss-theme';
 
 @Component({
   selector: 'app-diff-viewer',
@@ -94,19 +94,14 @@ export class DiffViewerComponent implements OnDestroy {
   private initMergeView(oldContent: string, newContent: string) {
     this.mergeView?.destroy();
 
-    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
     const extensions: Extension[] = [
       lineNumbers(),
       syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+      tussHighlightStyle,
       EditorView.lineWrapping,
       EditorState.readOnly.of(true),
-      diffTheme,
+      tussTheme,
     ];
-
-    if (isDark) {
-      extensions.push(oneDark);
-    }
 
     const lang = languageFromExtension(this.extension());
     if (lang) extensions.push(lang);
@@ -124,18 +119,4 @@ export class DiffViewerComponent implements OnDestroy {
   }
 }
 
-const diffTheme = EditorView.theme({
-  '&': {
-    fontSize: '13px',
-    fontFamily: "'JetBrains Mono', monospace",
-    height: '100%',
-  },
-  '.cm-gutters': {
-    borderRight: 'none',
-    opacity: '0.6',
-  },
-  '&.cm-focused': {
-    outline: 'none',
-  },
-});
 
