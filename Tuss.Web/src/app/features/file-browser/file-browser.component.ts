@@ -8,6 +8,8 @@ import { FileListComponent } from './file-list/file-list.component';
 import { TrashListComponent } from './trash-list/trash-list.component';
 import { ConflictDialogComponent } from './conflict-dialog/conflict-dialog.component';
 import { ImagePreviewComponent } from './image-preview/image-preview.component';
+import { TextEditorComponent } from './text-editor/text-editor.component';
+import { DiffViewerComponent } from './diff-viewer/diff-viewer.component';
 
 @Component({
   selector: 'app-file-browser',
@@ -22,6 +24,8 @@ import { ImagePreviewComponent } from './image-preview/image-preview.component';
     TrashListComponent,
     ConflictDialogComponent,
     ImagePreviewComponent,
+    TextEditorComponent,
+    DiffViewerComponent,
   ],
   templateUrl: './file-browser.component.html',
   styleUrl: './file-browser.component.scss',

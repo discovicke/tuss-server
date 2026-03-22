@@ -11,6 +11,7 @@
       [versions]="store.currentVersions()"
       (closed)="store.closeVersions()"
       (restored)="store.onRestored()"
+      (diffRequested)="onDiffRequested($event)"
     />
   }
 
@@ -43,3 +44,38 @@
 
 <!-- Bildförhandsvisning -->
 <app-image-preview />
+
+<!-- Textredigerare (lazy-laddad) -->
+@if (store.editorFile(); as file) {
+  @defer {
+    <app-text-editor
+      [fileName]="file.name"
+      [extension]="file.extension ?? ''"
+      (closed)="store.closeEditor()"
+      (saved)="store.onEditorSaved()"
+    />
+  } @placeholder {
+    <div class="editor-backdrop" style="display:flex;align-items:center;justify-content:center">
+      <p class="muted">Laddar editor...</p>
+    </div>
+  }
+}
+
+<!-- Diff-visning (lazy-laddad) -->
+@if (store.diffInfo(); as diff) {
+  @defer {
+    <app-diff-viewer
+      [fileId]="diff.fileId"
+      [fileName]="diff.fileName"
+      [extension]="diff.extension"
+      [versionA]="diff.versionA"
+      [versionB]="diff.versionB"
+      (closed)="store.closeDiff()"
+    />
+  } @placeholder {
+    <div class="diff-backdrop" style="display:flex;align-items:center;justify-content:center">
+      <p class="muted">Laddar diff-vy...</p>
+    </div>
+  }
+}
+
