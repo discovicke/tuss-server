@@ -3,6 +3,7 @@ import { ApiService } from '../../core/services/api.service';
 import { NavigationService } from '../../core/services/navigation.service';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm.service';
 import { StoredFile, FileVersion, DeletedFile } from '../../core/models/file.model';
+import { isTextFile } from '../../shared/codemirror/language-map';
 
 export interface ConflictInfo {
   existing: StoredFile;
