@@ -1,0 +1,106 @@
+﻿<div class="card drop-zone"
+     [class.drag-over]="store.isDragOver()"
+     (dragover)="store.onDragOver($event)"
+     (dragleave)="store.onDragLeave($event)"
+     (drop)="store.onDrop($event)">
+
+  @if (store.nav.currentEntries().length === 0 && !store.isCreatingFolder()) {
+    <div class="empty-state">
+      <h2 class="font-serif">Inga filer här ännu</h2>
+      <p>Ladda upp din första fil, skapa en mapp, eller dra och släpp filer hit.</p>
+    </div>
+  } @else {
+    <div class="file-list">
+      <div class="file-row file-header">
+            <span class="file-select">
+              <input type="checkbox" [checked]="store.isAllSelected()" (change)="store.toggleSelectAll()" />
+            </span>
+        <span class="file-icon"></span>
+        <span class="file-name">Namn</span>
+        <span class="file-meta file-meta-size">Storlek</span>
+        <span class="file-meta file-meta-date">Ändrad</span>
+        <span class="file-actions"></span>
+      </div>
+
+      @if (store.isCreatingFolder()) {
+        <div class="file-row inline-edit-row">
+          <span class="file-select"></span>
+          <span class="file-icon"><icon-folder [size]="15" /></span>
+          <input class="input-field inline-input"
+                 [ngModel]="store.newFolderName()"
+                 (ngModelChange)="store.newFolderName.set($event)"
+                 placeholder="Namnge mappen..."
+                 (keyup.enter)="store.confirmCreateFolder()"
+                 (keyup.esc)="store.cancelCreateFolder()" />
+          <div class="inline-actions">
+            <button class="btn btn-sm btn-primary" (click)="store.confirmCreateFolder()">Skapa</button>
+            <button class="btn btn-sm btn-ghost" (click)="store.cancelCreateFolder()">Avbryt</button>
+          </div>
+        </div>
+      }
+
+      @for (entry of store.nav.currentEntries(); track entry.name) {
+        <div class="file-row"
+             [class.file-row-clickable]="!entry.file"
+             [class.file-row-selected]="store.selectedPaths().has(entry.name)"
+             [class.drag-over]="store.dropTarget() === entry.name"
+             draggable="true"
+             (dragstart)="store.onDragStart(entry, $event)"
+             (dragover)="!entry.file ? store.onDragOverRow($event, entry) : null"
+             (dragleave)="!entry.file ? store.onDragLeaveRow($event) : null"
+             (drop)="!entry.file ? store.onDropOnFolder($event, entry) : null"
+             (click)="!entry.file ? store.navigateToFolder(entry) : null">
+
+              <span class="file-select" (click)="$event.stopPropagation()">
+                <input type="checkbox" [checked]="store.selectedPaths().has(entry.name)" (change)="store.toggleSelect(entry, $event)" />
+              </span>
+
+          <span class="file-icon">
+                @switch (entry.file ? store.iconType(entry) : 'folder') {
+                  @case ('folder')  { <icon-folder  [size]="15" /> }
+                  @case ('image')   { <icon-image   [size]="15" /> }
+                  @case ('video')   { <icon-video   [size]="15" /> }
+                  @case ('code')    { <icon-code    [size]="15" /> }
+                  @case ('text')    { <icon-text    [size]="15" /> }
+                  @case ('archive') { <icon-archive [size]="15" /> }
+                  @default          { <icon-file    [size]="15" /> }
+                }
+              </span>
+
+          <span class="file-name" [class.file-name-link]="store.isImage(entry)" (click)="store.onFileNameClick(entry, $event)">
+                {{ store.nav.shortName(entry.name) }}
+              </span>
+
+          <span class="file-meta file-meta-size">
+                @if (entry.file) { {{ entry.bytes | fileSize }} }
+              </span>
+
+          <span class="file-meta file-meta-date">{{ entry.changed }}</span>
+
+          <span class="file-actions" (click)="$event.stopPropagation()">
+                @if (entry.file) {
+                  <button class="btn btn-ghost btn-icon btn-sm" (click)="store.showVersions(entry)" title="Versioner">
+                    <icon-clock [size]="15" />
+                  </button>
+                  <a class="btn btn-ghost btn-icon btn-sm" [href]="store.downloadUrl(entry.name)" [attr.download]="store.nav.shortName(entry.name)" title="Ladda ned">
+                    <icon-download [size]="15" />
+                  </a>
+                  <button class="btn btn-ghost btn-icon btn-sm action-danger" (click)="store.deleteFile(entry.name)" title="Ta bort">
+                    <icon-trash [size]="15" />
+                  </button>
+                } @else {
+                  <span class="action-spacer"></span>
+                  <span class="action-spacer"></span>
+                  <button class="btn btn-ghost btn-icon btn-sm" (click)="store.cutEntry(entry)" title="Klipp ut mapp">
+                    <icon-scissors [size]="15" />
+                  </button>
+                  <button class="btn btn-ghost btn-icon btn-sm action-danger" (click)="store.deleteFolder(entry.name)" title="Ta bort mapp">
+                    <icon-trash [size]="15" />
+                  </button>
+                }
+              </span>
+        </div>
+      }
+    </div>
+  }
+</div>
