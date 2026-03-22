@@ -37,6 +37,15 @@ export class FileBrowserComponent {
     });
   }
 
+  onDiffRequested(event: { versionA: number; versionB: number }) {
+    const fileName = this.store.versionsFor();
+    const fileId = this.store.versionsId();
+    if (!fileName || !fileId) return;
+
+    const ext = fileName.slice(fileName.lastIndexOf('.')) || '';
+    this.store.openDiff(fileId, fileName, ext, event.versionA, event.versionB);
+  }
+
   @HostListener('window:keydown', ['$event'])
   onKeyDown(e: KeyboardEvent) {
     const isInput = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;

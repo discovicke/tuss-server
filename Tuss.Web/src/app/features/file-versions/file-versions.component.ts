@@ -5,7 +5,7 @@ import { ApiService } from '../../core/services/api.service';
 import { FileSizePipe } from '../../shared/pipes/file-size.pipe';
 import {
   DotFilledIconComponent, CircleIconComponent, CrossIconComponent,
-  DownloadIconComponent, ResetIconComponent,
+  DownloadIconComponent, ResetIconComponent, EyeIconComponent,
 } from '../../shared/icons/icons';
 
 @Component({
@@ -14,7 +14,7 @@ import {
   imports: [
     CommonModule, FileSizePipe,
     DotFilledIconComponent, CircleIconComponent, CrossIconComponent,
-    DownloadIconComponent, ResetIconComponent,
+    DownloadIconComponent, ResetIconComponent, EyeIconComponent,
   ],
   templateUrl: './file-versions.component.html',
 })
@@ -26,6 +26,7 @@ export class FileVersionsComponent {
   versions = input.required<FileVersion[]>();
   closed = output<void>();
   restored = output<void>();
+  diffRequested = output<{ versionA: number; versionB: number }>();
 
   restoring = signal(false);
   message = signal('');
@@ -42,8 +43,7 @@ export class FileVersionsComponent {
   restore(version: number) {
     this.restoring.set(true);
     this.message.set('');
-    
-    // Restoration still uses filename to ensure correct path (or we could update restore endpoint to use ID)
+
     this.api.restoreVersion(this.fileName(), version).subscribe({
       next: () => {
         this.success.set(true);
@@ -57,5 +57,11 @@ export class FileVersionsComponent {
         this.restoring.set(false);
       },
     });
+  }
+
+  compare(version: number) {
+    const current = this.versions().find(v => v.isCurrent);
+    if (!current) return;
+    this.diffRequested.emit({ versionA: version, versionB: current.version });
   }
 }

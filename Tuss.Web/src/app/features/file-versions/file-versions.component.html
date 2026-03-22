@@ -27,6 +27,9 @@
           <span class="file-meta">{{ v.bytes | fileSize }}</span>
           <span class="file-meta">{{ v.createdAt }}</span>
           @if (!v.isCurrent) {
+            <button class="btn btn-ghost btn-icon btn-sm" (click)="compare(v.version)" title="Jämför med aktuell">
+              <icon-eye [size]="15" />
+            </button>
             <button class="btn btn-secondary btn-sm" (click)="restore(v.version)" [disabled]="restoring()">
               <icon-reset [size]="15" /> Återställ
             </button>
