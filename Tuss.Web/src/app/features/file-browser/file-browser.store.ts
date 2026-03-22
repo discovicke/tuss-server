@@ -55,6 +55,12 @@ export class FileBrowserStore {
   previewUrl = signal<string | null>(null);
   previewName = signal('');
 
+  // ── Text editor state ───────────────────────────────────────────────────
+  editorFile = signal<StoredFile | null>(null);
+
+  // ── Diff viewer state ───────────────────────────────────────────────────
+  diffInfo = signal<{ fileId: number; fileName: string; extension: string; versionA: number; versionB: number } | null>(null);
+
   // ── Data loading ─────────────────────────────────────────────────────────
   load() {
     this.loading.set(true);
@@ -220,6 +226,14 @@ export class FileBrowserStore {
     return IMAGE_EXTS.has((entry.extension ?? '').toLowerCase());
   }
 
+  isText(entry: StoredFile): boolean {
+    return isTextFile(entry.extension ?? '');
+  }
+
+  isClickable(entry: StoredFile): boolean {
+    return this.isImage(entry) || this.isText(entry);
+  }
+
   // ── Navigation helpers ───────────────────────────────────────────────────
   navigateToFolder(entry: StoredFile) { this.nav.navigateTo(entry.name); }
 
@@ -234,15 +248,41 @@ export class FileBrowserStore {
   }
 
   onFileNameClick(entry: StoredFile, event: MouseEvent) {
+    if (!entry.file) return;
+    event.stopPropagation();
+
     if (this.isImage(entry)) {
-      event.stopPropagation();
       this.openPreview(entry);
+    } else if (this.isText(entry)) {
+      this.openEditor(entry);
     }
   }
 
   closePreview() {
     this.previewUrl.set(null);
     this.previewName.set('');
+  }
+
+  // ── Text editor ──────────────────────────────────────────────────────────
+  openEditor(entry: StoredFile) {
+    this.editorFile.set(entry);
+  }
+
+  closeEditor() {
+    this.editorFile.set(null);
+  }
+
+  onEditorSaved() {
+    this.load();
+  }
+
+  // ── Diff viewer ──────────────────────────────────────────────────────────
+  openDiff(fileId: number, fileName: string, extension: string, versionA: number, versionB: number) {
+    this.diffInfo.set({ fileId, fileName, extension, versionA, versionB });
+  }
+
+  closeDiff() {
+    this.diffInfo.set(null);
   }
 
   // ── Drag & drop ──────────────────────────────────────────────────────────

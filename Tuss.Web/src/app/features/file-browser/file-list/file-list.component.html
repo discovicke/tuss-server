@@ -67,7 +67,7 @@
                 }
               </span>
 
-          <span class="file-name" [class.file-name-link]="store.isImage(entry)" (click)="store.onFileNameClick(entry, $event)">
+          <span class="file-name" [class.file-name-link]="store.isClickable(entry)" (click)="store.onFileNameClick(entry, $event)">
                 {{ store.nav.shortName(entry.name) }}
               </span>
 
