@@ -1,5 +1,5 @@
 ﻿import {
-  Component, inject, signal, effect, ElementRef, viewChild,
+  Component, inject, signal, effect, untracked, ElementRef, viewChild,
   input, output, OnDestroy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -46,11 +46,10 @@ export class TextEditorComponent implements OnDestroy {
   private originalContent = '';
 
   constructor() {
-    // Ladda fil och skapa editor när input finns
     effect(() => {
       const name = this.fileName();
       if (!name) return;
-      this.loadFile(name);
+      untracked(() => this.loadFile(name));
     });
   }
 
