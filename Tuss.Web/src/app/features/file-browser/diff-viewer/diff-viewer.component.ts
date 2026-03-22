@@ -1,11 +1,12 @@
 ﻿import {
-  Component, inject, signal, effect, ElementRef, viewChild,
+  Component, inject, signal, computed, effect, untracked, ElementRef, viewChild,
   input, output, OnDestroy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CrossIconComponent } from '../../../shared/icons/icons';
+import { FileSizePipe } from '../../../shared/pipes/file-size.pipe';
 import { ApiService } from '../../../core/services/api.service';
-import { languageFromExtension } from '../../../shared/codemirror/language-map';
+import { languageFromExtension, isTextFile } from '../../../shared/codemirror/language-map';
 import { Subscription, forkJoin } from 'rxjs';
 
 import { EditorState, Extension } from '@codemirror/state';
@@ -21,7 +22,7 @@ type DiffMode = 'text' | 'image' | 'binary';
 @Component({
   selector: 'app-diff-viewer',
   standalone: true,
-  imports: [CommonModule, CrossIconComponent],
+  imports: [CommonModule, CrossIconComponent, FileSizePipe],
   templateUrl: './diff-viewer.component.html',
   styleUrl: './diff-viewer.component.scss',
 })
