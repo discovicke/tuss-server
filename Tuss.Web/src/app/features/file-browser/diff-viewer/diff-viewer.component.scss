@@ -1,0 +1,100 @@
+﻿.diff-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  animation: diff-fade-in 150ms ease-out;
+}
+
+.diff-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.diff-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 48px;
+  padding: 0 var(--space-4);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.diff-title {
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.diff-versions {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  padding: 2px 8px;
+  background: var(--accent-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.diff-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.diff-btn {
+  color: var(--text-secondary);
+}
+
+.diff-labels {
+  display: flex;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.diff-label {
+  flex: 1;
+  text-align: center;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.diff-label-old {
+  color: var(--danger);
+  background: var(--danger-subtle);
+}
+
+.diff-label-new {
+  color: var(--success);
+  background: var(--success-subtle);
+}
+
+.diff-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.diff-host {
+  height: 100%;
+
+  // MergeView skapar två sida-vid-sida-paneler
+  .cm-mergeView {
+    height: 100%;
+  }
+}
+
+@keyframes diff-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+

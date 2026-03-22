@@ -1,0 +1,35 @@
+﻿<div class="diff-backdrop">
+  <div class="diff-shell">
+    <!-- Header -->
+    <div class="diff-header">
+      <span class="diff-title mono">{{ shortName() }}</span>
+      <span class="diff-versions">v{{ versionA() }} → v{{ versionB() }}</span>
+
+      <div class="diff-actions">
+        <button class="btn btn-ghost btn-icon btn-sm diff-btn"
+                (click)="close()"
+                aria-label="Stäng">
+          <icon-cross [size]="15" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Labels -->
+    <div class="diff-labels">
+      <span class="diff-label diff-label-old">Version {{ versionA() }} (äldre)</span>
+      <span class="diff-label diff-label-new">Version {{ versionB() }} (nyare)</span>
+    </div>
+
+    <!-- Diff viewer -->
+    <div class="diff-body">
+      @if (loading()) {
+        <p class="muted" style="padding: var(--space-4)">Laddar versioner...</p>
+      }
+      @if (error()) {
+        <p class="status-message status-error">{{ error() }}</p>
+      }
+      <div #diffHost class="diff-host"></div>
+    </div>
+  </div>
+</div>
+
