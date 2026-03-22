@@ -1,0 +1,42 @@
+﻿<div class="editor-backdrop">
+  <div class="editor-shell">
+    <!-- Header -->
+    <div class="editor-header">
+      <span class="editor-title mono">{{ shortName() }}</span>
+
+      @if (message()) {
+        <span class="editor-msg" [class.msg-ok]="messageOk()" [class.msg-err]="!messageOk()">{{ message() }}</span>
+      }
+
+      <div class="editor-actions">
+        @if (!readOnly() && dirty()) {
+          <button class="btn btn-primary btn-sm" (click)="save()" [disabled]="saving()">
+            {{ saving() ? 'Sparar...' : 'Spara' }}
+          </button>
+        }
+
+        <a class="btn btn-ghost btn-sm editor-btn"
+           [href]="downloadUrl()"
+           [attr.download]="shortName()"
+           title="Ladda ned">
+          <icon-download [size]="15" />
+        </a>
+
+        <button class="btn btn-ghost btn-icon btn-sm editor-btn"
+                (click)="close()"
+                aria-label="Stäng">
+          <icon-cross [size]="15" />
+        </button>
+      </div>
+    </div>
+
+    <!-- Editor -->
+    <div class="editor-body">
+      @if (loading()) {
+        <p class="muted" style="padding: var(--space-4)">Laddar...</p>
+      }
+      <div #editorHost class="editor-host"></div>
+    </div>
+  </div>
+</div>
+

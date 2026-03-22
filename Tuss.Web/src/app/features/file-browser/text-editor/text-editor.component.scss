@@ -1,0 +1,79 @@
+﻿.editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  animation: editor-fade-in 150ms ease-out;
+}
+
+.editor-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.editor-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 48px;
+  padding: 0 var(--space-4);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  flex-shrink: 0;
+}
+
+.editor-title {
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.editor-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.editor-btn {
+  color: var(--text-secondary);
+}
+
+.editor-msg {
+  font-size: var(--text-xs);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+}
+.msg-ok {
+  background: var(--success-subtle);
+  color: var(--success);
+}
+.msg-err {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+
+.editor-body {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.editor-host {
+  height: 100%;
+
+  .cm-editor {
+    height: 100%;
+  }
+}
+
+@keyframes editor-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
