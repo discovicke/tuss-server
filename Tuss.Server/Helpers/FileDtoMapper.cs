@@ -12,6 +12,7 @@ public static class FileDtoMapper
     /// <summary>Bygger svarsobjektet för en fil.</summary>
     public static object ToDto(StoredFile f) => new
     {
+        id        = f.Id,
         created   = f.Created,
         changed   = f.Changed,
         file      = f.IsFile,
@@ -36,6 +37,7 @@ public static class FileDtoMapper
 
         return new
         {
+            id      = folder.Id,
             created = folder.Created,
             changed = folder.Changed,
             file    = false,

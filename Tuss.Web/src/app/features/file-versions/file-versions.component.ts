@@ -22,6 +22,7 @@ export class FileVersionsComponent {
   private api = inject(ApiService);
 
   fileName = input.required<string>();
+  fileId = input<number | null>(null);
   versions = input.required<FileVersion[]>();
   closed = output<void>();
   restored = output<void>();
@@ -31,6 +32,9 @@ export class FileVersionsComponent {
   success = signal(false);
 
   downloadUrl(version: number): string {
+    if (this.fileId()) {
+      return `/api/versions/${this.fileId()}/${version}`;
+    }
     const encoded = this.fileName().split('/').map(encodeURIComponent).join('/');
     return `/api/files/${encoded}/versions/${version}`;
   }
@@ -38,6 +42,8 @@ export class FileVersionsComponent {
   restore(version: number) {
     this.restoring.set(true);
     this.message.set('');
+    
+    // Restoration still uses filename to ensure correct path (or we could update restore endpoint to use ID)
     this.api.restoreVersion(this.fileName(), version).subscribe({
       next: () => {
         this.success.set(true);

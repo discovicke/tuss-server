@@ -72,11 +72,21 @@ export class ApiService {
     );
   }
 
+  getVersionsById(id: number): Observable<FileVersion[]> {
+    return this.http.get<FileVersion[]>(`${this.base}/versions/${id}`);
+  }
+
   restoreVersion(name: string, version: number): Observable<void> {
     return this.http.post<void>(
       `${this.base}/files/${encodePath(name)}/versions/${version}/restore`,
       null
     );
+  }
+
+  downloadVersionById(id: number, version: number): Observable<Blob> {
+    return this.http.get(`${this.base}/versions/${id}/${version}`, {
+      responseType: 'blob',
+    });
   }
 
   // ── Mappar (POST utan body = mapp) ─────────────────────────────────────

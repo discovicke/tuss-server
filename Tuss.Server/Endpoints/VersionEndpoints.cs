@@ -9,7 +9,7 @@ public static class VersionEndpoints
 {
     public static void MapVersionEndpoints(this IEndpointRouteBuilder app)
     {
-        // Lista alla versioner av en fil
+        // Lista alla versioner av en fil baserat på namn
         app.MapGet("/api/files/{filename}/versions",
             (string filename, FileRepository files, VersionRepository versions) =>
             {
@@ -31,6 +31,21 @@ public static class VersionEndpoints
                 return Results.Ok(result);
             });
 
+        // Lista alla versioner baserat på File ID (säkrare vid flytt/radering)
+        app.MapGet("/api/versions/{fileId:long}",
+            (long fileId, FileRepository files, VersionRepository versions) =>
+            {
+                var file = files.GetById(fileId);
+                if (file is null) return Results.NotFound();
+
+                var result = versions.GetVersions(fileId).Select(v => new
+                {
+                    version   = v.Version,
+                    createdAt = v.CreatedAt,
+                    bytes     = v.Bytes,
+                    mimeType  = v.MimeType,
+                    path      = v.PathSnapshot,
+                    isDiff    = v.IsDiff,
                     isCurrent = v.Version == (file.CurrentVersion ?? 1),
                 });
 
@@ -50,6 +65,15 @@ public static class VersionEndpoints
                 return Results.File(content, mimeType);
             });
 
+        // Hämta en specifik version baserat på ID och version
+        app.MapGet("/api/versions/{fileId:long}/{version:int}",
+            (long fileId, int version, FileRepository files, VersionRepository versions) =>
+            {
+                var (content, mimeType) = versions.GetContent(fileId, version);
+                if (content is null) return Results.NotFound();
+                return Results.File(content, mimeType);
+            });
+
         // Återställ en specifik version
         app.MapPost("/api/files/{filename}/versions/{version:int}/restore",
             async (string filename, int version, FileRepository files, VersionRepository versions) =>
@@ -60,6 +84,8 @@ public static class VersionEndpoints
 
                 var (content, mimeType) = versions.GetContent(file.Id, version);
                 if (content is null) return Results.NotFound();
+                
+                // Vid restore skapar vi en NY version med det gamla innehållet
                 await files.UpsertAsync(filename, content, mimeType);
                 return Results.Ok();
             });

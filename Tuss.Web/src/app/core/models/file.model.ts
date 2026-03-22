@@ -1,4 +1,5 @@
 ﻿export interface StoredFile {
+  id: number;
   name: string;
   created: string;
   changed: string;

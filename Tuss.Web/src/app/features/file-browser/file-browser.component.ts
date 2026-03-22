@@ -49,6 +49,7 @@ export class FileBrowserComponent implements OnInit {
 
   loading = signal(false);
   versionsFor = signal<string | null>(null);
+  versionsId = signal<number | null>(null);
   currentVersions = signal<FileVersion[]>([]);
   trashEntries = signal<DeletedFile[]>([]);
   actionMessage = signal('');
@@ -127,6 +128,7 @@ export class FileBrowserComponent implements OnInit {
     for (const [key, meta] of Object.entries(map)) {
       const fullName = prefix ? `${prefix}/${key}` : key;
       out.push({
+        id: meta.id,
         name: fullName, created: meta.created, changed: meta.changed,
         file: meta.file, bytes: meta.bytes, extension: meta.extension,
       });
@@ -433,8 +435,15 @@ onDragLeaveRow(e: DragEvent) {
   // ── Versions ─────────────────────────────────────────────────────────────
   showVersions(entry: StoredFile) {
     this.versionsFor.set(entry.name);
+    this.versionsId.set(entry.id);
     this.currentVersions.set([]);
-    this.api.getVersions(entry.name).subscribe({ next: (v) => this.currentVersions.set(v) });
+    this.api.getVersionsById(entry.id).subscribe({ next: (v) => this.currentVersions.set(v) });
+  }
+
+  closeVersions() { 
+    this.versionsFor.set(null); 
+    this.versionsId.set(null);
+    this.currentVersions.set([]); 
   }
 
   closeVersions() { this.versionsFor.set(null); this.currentVersions.set([]); }

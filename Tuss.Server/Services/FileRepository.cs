@@ -4,7 +4,7 @@ using Tuss.Server.Models;
 
 namespace Tuss.Server.Services;
 
-public class FileRepository(AppDbContext db, VersionRepository versions)
+public class FileRepository(AppDbContext db, VersionRepository versions, DiffService diffService)
 {
     public List<StoredFile> GetAll()
     {
