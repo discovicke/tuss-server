@@ -16,13 +16,20 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasKey(f => f.Id);
             entity.Property(f => f.Id).ValueGeneratedOnAdd();
             entity.Property(f => f.Name).IsRequired();
-            entity.HasIndex(f => f.Name).IsUnique();
+            
+            // Partiellt unikt index: Namnet måste vara unikt bland aktiva filer.
+            // SQLite-specifikt filter.
+            entity.HasIndex(f => f.Name)
+                .IsUnique()
+                .HasFilter("IsDeleted = 0");
+                
             entity.Property(f => f.Created).IsRequired();
             entity.Property(f => f.Changed).IsRequired();
             entity.Property(f => f.IsFile).HasDefaultValue(true);
             entity.Property(f => f.Bytes).HasDefaultValue(0L);
             entity.Property(f => f.Extension).HasDefaultValue(string.Empty);
             entity.Property(f => f.CurrentVersion).HasDefaultValue(1);
+            entity.Property(f => f.IsDeleted).HasDefaultValue(false);
         });
 
         modelBuilder.Entity<FileVersion>(entity =>

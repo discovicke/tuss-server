@@ -1,4 +1,4 @@
-﻿<div class="browser-section">
+<div class="browser-section">
 
   <!-- Breadcrumbs & Toolbar -->
   <div class="toolbar">
@@ -13,13 +13,14 @@
       }
     </div>
 
-    <div class="toolbar-actions">
-      <!-- Paste Button -->
-      @if (clipboard().mode === 'cut' && clipboard().paths.length > 0) {
-        <button class="btn btn-primary" (click)="paste()" [disabled]="loading()">
-          <span>Klistra in ({{ clipboard().paths.length }})</span>
-        </button>
-      }
+    @if (!nav.isTrash()) {
+      <div class="toolbar-actions">
+        <!-- Paste Button -->
+        @if (clipboard().mode === 'cut' && clipboard().paths.length > 0) {
+          <button class="btn btn-primary" (click)="paste()" [disabled]="loading()">
+            <span>Klistra in ({{ clipboard().paths.length }})</span>
+          </button>
+        }
 
       <!-- "Ny" Meny -->
       <div class="new-menu-container">
@@ -52,12 +53,23 @@
         <icon-reset [size]="15" />
       </button>
     </div>
+      <div class="toolbar-actions">
+        <button class="btn btn-ghost btn-icon btn-sm"
+                (click)="load()"
+                [disabled]="loading()"
+                aria-label="Uppdatera"
+                title="Uppdatera">
+          <icon-reset [size]="15" />
+        </button>
+      </div>
+    }
   </div>
 
   <!-- Versions drawer -->
   @if (versionsFor()) {
     <app-file-versions
       [fileName]="versionsFor()!"
+      [fileId]="versionsId()"
       [versions]="currentVersions()"
       (closed)="closeVersions()"
       (restored)="onRestored()"
@@ -111,11 +123,51 @@
       </div>
     }
 
-    <div class="card drop-zone"
-         [class.drag-over]="isDragOver()"
-         (dragover)="onDragOver($event)"
-         (dragleave)="onDragLeave($event)"
-         (drop)="onDrop($event)">
+    <!-- Innehåll: Papperskorg eller Filutforskare -->
+    @if (nav.isTrash()) {
+      <div class="card">
+        @if (trashEntries().length === 0) {
+          <div class="empty-state">
+            <h2 class="font-serif">Papperskorgen är tom</h2>
+            <p>Raderade filer hamnar här och kan återställas.</p>
+          </div>
+        } @else {
+          <div class="file-list">
+            <div class="file-row file-header">
+              <span class="file-icon"></span>
+              <span class="file-name">Namn</span>
+              <span class="file-meta file-meta-size">Storlek</span>
+              <span class="file-meta file-meta-date">Raderad</span>
+              <span class="file-actions"></span>
+            </div>
+            @for (item of trashEntries(); track item.id) {
+              <div class="file-row">
+                <span class="file-icon"><icon-file [size]="15" /></span>
+                <span class="file-name">{{ item.name }}</span>
+                <span class="file-meta file-meta-size">
+                  @if (item.isFile) { {{ item.bytes | fileSize }} }
+                </span>
+                <span class="file-meta file-meta-date">{{ item.deletedAt }}</span>
+                <span class="file-actions">
+                  <button class="btn btn-ghost btn-icon btn-sm" (click)="restoreFromTrash(item)" title="Återställ">
+                    <icon-reset [size]="15" />
+                  </button>
+                  <button class="btn btn-ghost btn-icon btn-sm action-danger" (click)="hardDelete(item)" title="Radera permanent">
+                    <icon-trash [size]="15" />
+                  </button>
+                </span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <!-- Normal läge -->
+      <div class="card drop-zone"
+           [class.drag-over]="isDragOver()"
+           (dragover)="onDragOver($event)"
+           (dragleave)="onDragLeave($event)"
+           (drop)="onDrop($event)">
 
       @if (nav.currentEntries().length === 0 && !isCreatingFolder()) {
         <div class="empty-state">

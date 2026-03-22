@@ -10,8 +10,18 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
     {
         return db.Files
             .AsNoTracking()
+            .Where(f => !f.IsDeleted)
             .OrderBy(f => f.IsFile)
             .ThenBy(f => f.Name)
+            .ToList();
+    }
+
+    public List<StoredFile> GetDeleted()
+    {
+        return db.Files
+            .AsNoTracking()
+            .Where(f => f.IsDeleted)
+            .OrderByDescending(f => f.DeletedAt)
             .ToList();
     }
 
@@ -20,7 +30,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
         var prefix = folderName + "/";
         var allChildren = db.Files
             .AsNoTracking()
-            .Where(f => f.Name.StartsWith(prefix))
+            .Where(f => !f.IsDeleted && f.Name.StartsWith(prefix))
             .OrderBy(f => f.IsFile)
             .ThenBy(f => f.Name)
             .ToList();
@@ -42,7 +52,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
         var prefix = folderName + "/";
         return db.Files
             .AsNoTracking()
-            .Where(f => f.Name.StartsWith(prefix))
+            .Where(f => !f.IsDeleted && f.Name.StartsWith(prefix))
             .OrderBy(f => f.IsFile)
             .ThenBy(f => f.Name)
             .ToList();
@@ -50,7 +60,12 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
 
     public StoredFile? GetByName(string name)
     {
-        return db.Files.AsNoTracking().FirstOrDefault(f => f.Name == name);
+        return db.Files.AsNoTracking().FirstOrDefault(f => f.Name == name && !f.IsDeleted);
+    }
+
+    public StoredFile? GetById(long id)
+    {
+        return db.Files.AsNoTracking().FirstOrDefault(f => f.Id == id);
     }
 
     public (Stream? Stream, string MimeType) OpenRead(StoredFile file)
@@ -62,7 +77,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
 
     public bool CreateFolder(string name)
     {
-        if (db.Files.Any(f => f.Name == name))
+        if (db.Files.Any(f => f.Name == name && !f.IsDeleted))
             return false;
 
         var now = Now();
@@ -88,7 +103,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
         var now = Now();
         EnsureParentFolders(name, now);
 
-        var existing = db.Files.FirstOrDefault(f => f.Name == name);
+        var existing = db.Files.FirstOrDefault(f => f.Name == name && !f.IsDeleted);
         if (existing is null)
         {
             db.Files.Add(new StoredFile
@@ -110,23 +125,73 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
         db.SaveChanges();
     }
 
+    /// <summary>
+    /// Soft delete (papperskorg).
+    /// </summary>
     public void DeleteEntry(string name)
     {
         var prefix = name + "/";
-        var entries = db.Files.Where(f => f.Name == name || f.Name.StartsWith(prefix)).ToList();
+        var entries = db.Files.Where(f => !f.IsDeleted && (f.Name == name || f.Name.StartsWith(prefix))).ToList();
         if (entries.Count == 0)
             return;
 
-        var fileIds = entries.Where(e => e.IsFile).Select(e => e.Id).ToList();
+        var now = Now();
+        foreach (var entry in entries)
+        {
+            entry.IsDeleted = true;
+            entry.DeletedAt = now;
+        }
+        db.SaveChanges();
+    }
+
+    /// <summary>
+    /// Hard delete (töm papperskorgen).
+    /// </summary>
+    public void HardDeleteEntry(long id)
+    {
+        var entry = db.Files.FirstOrDefault(f => f.Id == id);
+        if (entry is null) return;
+
+        var prefix = entry.Name + "/";
+        // Vi tar bort även undermappar om det var en mapp
+        var entriesToDelete = db.Files.Where(f => f.Id == id || f.Name.StartsWith(prefix)).ToList();
+        
+        var fileIds = entriesToDelete.Where(e => e.IsFile).Select(e => e.Id).ToList();
         var versionRows = db.Versions.Where(v => fileIds.Contains(v.FileId)).ToList();
+        
         db.Versions.RemoveRange(versionRows);
-        db.Files.RemoveRange(entries);
+        db.Files.RemoveRange(entriesToDelete);
+        db.SaveChanges();
+    }
+
+    public void RestoreEntry(long id)
+    {
+        var entry = db.Files.FirstOrDefault(f => f.Id == id && f.IsDeleted);
+        if (entry is null) return;
+
+        // Kolla namnkollision bland aktiva filer
+        var originalName = entry.Name;
+        var newName = originalName;
+        int counter = 1;
+        
+        while (db.Files.Any(f => f.Name == newName && !f.IsDeleted))
+        {
+            var ext = Path.GetExtension(originalName);
+            var nameWithoutExt = originalName.EndsWith(ext) ? originalName[..^ext.Length] : originalName;
+            newName = $"{nameWithoutExt} ({counter++}){ext}";
+        }
+
+        entry.Name = newName;
+        entry.IsDeleted = false;
+        entry.DeletedAt = null;
+        entry.Changed = Now();
+        
         db.SaveChanges();
     }
 
     public async Task<bool> TryCreateAsync(string name, byte[] content, string mimeType)
     {
-        if (await db.Files.AnyAsync(f => f.Name == name))
+        if (await db.Files.AnyAsync(f => f.Name == name && !f.IsDeleted))
             return false;
 
         var now = Now();
@@ -162,9 +227,8 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
 
         EnsureParentFolders(name, now);
 
-        var existing = await db.Files.FirstOrDefaultAsync(f => f.Name == name);
-        var nextVersion = (existing?.CurrentVersion ?? 0) + 1;
-
+        var existing = await db.Files.FirstOrDefaultAsync(f => f.Name == name && !f.IsDeleted);
+        
         if (existing is null)
         {
             existing = new StoredFile
@@ -219,7 +283,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
         var prefix = folderName + "/";
         return db.Files
             .AsNoTracking()
-            .Where(f => f.Name.StartsWith(prefix) && f.IsFile)
+            .Where(f => !f.IsDeleted && f.Name.StartsWith(prefix) && f.IsFile)
             .Sum(f => (long?)f.Bytes) ?? 0L;
     }
 
@@ -227,7 +291,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
     {
         if (oldName == newName) return;
 
-        var entry = db.Files.FirstOrDefault(f => f.Name == oldName);
+        var entry = db.Files.FirstOrDefault(f => f.Name == oldName && !f.IsDeleted);
         if (entry is null) return;
 
         var now = Now();
@@ -239,7 +303,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
             if (!entry.IsFile)
             {
                 var oldPrefix = oldName + "/";
-                var fileRows = db.Files.Where(f => f.Name == oldName || f.Name.StartsWith(oldPrefix)).ToList();
+                var fileRows = db.Files.Where(f => !f.IsDeleted && (f.Name == oldName || f.Name.StartsWith(oldPrefix))).ToList();
                 foreach (var file in fileRows)
                 {
                     var suffix = file.Name == oldName ? "" : file.Name[oldName.Length..];
@@ -289,7 +353,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
         for (var i = 1; i < parts.Length; i++)
         {
             var folderName = string.Join("/", parts[..i]);
-            if (db.Files.Any(f => f.Name == folderName))
+            if (db.Files.Any(f => f.Name == folderName && !f.IsDeleted))
                 continue;
 
             db.Files.Add(new StoredFile

@@ -94,10 +94,40 @@ public static class FileEndpoints
             return Results.Ok();
         });
 
-        // DELETE /api/files/{*path}
+        // DELETE /api/files/{*path} – soft delete (papperskorg)
         app.MapDelete("/api/files/{*path}", (string path, FileRepository files) =>
         {
             files.DeleteEntry(path);
+            return Results.Ok();
+        });
+
+        // ─── Papperskorg (Trash) ───────────────────────────────────────────────
+
+        // GET /api/trash – lista raderade filer
+        app.MapGet("/api/trash", (FileRepository files) =>
+        {
+            var deleted = files.GetDeleted();
+            return Results.Ok(deleted.Select(f => new {
+                f.Id,
+                f.Name,
+                f.DeletedAt,
+                f.IsFile,
+                f.Bytes,
+                f.Extension
+            }));
+        });
+
+        // POST /api/trash/{id:long}/restore – återställ från papperskorg
+        app.MapPost("/api/trash/{id:long}/restore", (long id, FileRepository files) =>
+        {
+            files.RestoreEntry(id);
+            return Results.Ok();
+        });
+
+        // DELETE /api/trash/{id:long} – töm papperskorgen (hard delete)
+        app.MapDelete("/api/trash/{id:long}", (long id, FileRepository files) =>
+        {
+            files.HardDeleteEntry(id);
             return Results.Ok();
         });
 

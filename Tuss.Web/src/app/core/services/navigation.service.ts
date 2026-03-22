@@ -7,6 +7,9 @@ export class NavigationService {
   /** Aktuell mappväg, '' = root */
   readonly currentPath = signal('');
 
+  /** Om vi är i papperskorgsläge */
+  readonly isTrash = signal(false);
+
   /** Alla entries platt (filer + mappar) */
   readonly allEntries = signal<StoredFile[]>([]);
 
@@ -17,6 +20,8 @@ export class NavigationService {
 
   /** Breadcrumb-segment: ['', 'mapp 1', 'mapp 1/sub'] */
   readonly breadcrumbs = computed(() => {
+    if (this.isTrash()) return [{ label: 'Papperskorg', path: 'trash' }];
+    
     const path = this.currentPath();
     if (!path) return [{ label: 'Mina filer', path: '' }];
     const parts = path.split('/');
@@ -32,6 +37,8 @@ export class NavigationService {
 
   /** Entries som är direkta barn av aktuell mapp */
   readonly currentEntries = computed(() => {
+    if (this.isTrash()) return []; // Trash entries fetched separately
+
     const path = this.currentPath();
     const prefix = path ? path + '/' : '';
     return this.allEntries()
@@ -51,7 +58,13 @@ export class NavigationService {
   }
 
   navigateTo(path: string) {
+    this.isTrash.set(false);
     this.currentPath.set(path);
+  }
+
+  navigateToTrash() {
+    this.isTrash.set(true);
+    this.currentPath.set('');
   }
 }
 

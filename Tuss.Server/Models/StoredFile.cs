@@ -11,4 +11,8 @@ public class StoredFile
     public string Extension { get; set; } = "";
     // Aktuell version (null för mappar)
     public int? CurrentVersion { get; set; }
+    
+    // Papperskorg-stöd
+    public bool IsDeleted { get; set; } = false;
+    public string? DeletedAt { get; set; }
 }

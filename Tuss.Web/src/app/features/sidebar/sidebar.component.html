@@ -5,6 +5,11 @@
     <span class="nav-label">Mina filer</span>
   </button>
 
+  <button class="nav-item" [class.active]="nav.isTrash()" (click)="nav.navigateToTrash()">
+    <span class="nav-icon"><icon-trash [size]="15" /></span>
+    <span class="nav-label">Papperskorg</span>
+  </button>
+
   <!-- Rekursivt mappträd -->
   <ng-container *ngTemplateOutlet="folderTree; context: { path: '', depth: 0 }" />
 

@@ -1,9 +1,9 @@
-﻿import { Component, inject, signal, OnInit, HostListener } from '@angular/core';
+import { Component, inject, signal, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { NavigationService } from '../../core/services/navigation.service';
-import { StoredFile, FileVersion } from '../../core/models/file.model';
+import { StoredFile, FileVersion, DeletedFile } from '../../core/models/file.model';
 import { FileVersionsComponent } from '../file-versions/file-versions.component';
 import { FileSizePipe } from '../../shared/pipes/file-size.pipe';
 import {
@@ -44,6 +44,7 @@ export class FileBrowserComponent implements OnInit {
   loading = signal(false);
   versionsFor = signal<string | null>(null);
   currentVersions = signal<FileVersion[]>([]);
+  trashEntries = signal<DeletedFile[]>([]);
   actionMessage = signal('');
   actionSuccess = signal(false);
 
@@ -89,6 +90,18 @@ export class FileBrowserComponent implements OnInit {
 
   load() {
     this.loading.set(true);
+
+    if (this.nav.isTrash()) {
+      this.api.getTrash().subscribe({
+        next: (items) => {
+          this.trashEntries.set(items);
+          this.loading.set(false);
+        },
+        error: () => this.loading.set(false)
+      });
+      return;
+    }
+
     this.api.getFiles().subscribe({
       next: (map) => {
         const flat: StoredFile[] = [];
@@ -360,6 +373,35 @@ onDropOnFolder(e: DragEvent, targetEntry: StoredFile) {
   }
 }
 
+  // ── Trash Actions ────────────────────────────────────────────────────────
+  restoreFromTrash(item: DeletedFile) {
+    this.loading.set(true);
+    this.api.restoreTrash(item.id).subscribe({
+      next: () => {
+        this.setAction(`"${this.nav.shortName(item.name)}" återställd`, true);
+        this.load();
+      },
+      error: (e) => {
+        this.loading.set(false);
+        this.setAction(`Fel vid återställning: ${e.status}`, false);
+      }
+    });
+  }
+
+  hardDelete(item: DeletedFile) {
+    if (!confirm(`Vill du verkligen radera "${this.nav.shortName(item.name)}" permanent? Detta kan inte ångras.`)) return;
+    this.loading.set(true);
+    this.api.hardDeleteTrash(item.id).subscribe({
+      next: () => {
+        this.setAction(`"${this.nav.shortName(item.name)}" permanent raderad`, true);
+        this.load();
+      },
+      error: (e) => {
+        this.loading.set(false);
+        this.setAction(`Fel: ${e.status}`, false);
+      }
+    });
+  }
 
   // ── Versions ─────────────────────────────────────────────────────────────
   showVersions(entry: StoredFile) {
@@ -445,7 +487,11 @@ onDropOnFolder(e: DragEvent, targetEntry: StoredFile) {
   deleteFile(name: string) {
     if (!confirm(`Ta bort "${this.nav.shortName(name)}"?`)) return;
     this.api.deleteFile(name).subscribe({
-      next: () => { this.setAction(`"${this.nav.shortName(name)}" borttagen`, true); if (this.versionsFor() === name) this.closeVersions(); this.load(); },
+      next: () => { 
+        this.setAction(`"${this.nav.shortName(name)}" borttagen`, true); 
+        if (this.versionsFor() === name) this.closeVersions(); 
+        this.load(); 
+      },
       error: (e) => this.setAction(`Fel: ${e.status}`, false),
     });
   }

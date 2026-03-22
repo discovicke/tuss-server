@@ -6,7 +6,8 @@ import {
   HomeIconComponent, FolderIconComponent, FolderOpenIconComponent,
   ChevronRightIconComponent, ChevronDownIconComponent,
   FileIconComponent, ImageIconComponent, VideoIconComponent,
-  CodeIconComponent, TextIconComponent, ArchiveIconComponent
+  CodeIconComponent, TextIconComponent, ArchiveIconComponent,
+  TrashIconComponent
 } from '../../shared/icons/icons';
 
 const IMAGE_EXTS  = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif','.bmp']);
@@ -17,7 +18,7 @@ const IMAGE_EXTS  = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif'
   imports: [
     CommonModule, HomeIconComponent, FolderIconComponent,
     FolderOpenIconComponent, ChevronRightIconComponent, ChevronDownIconComponent,
-    FileIconComponent, ImageIconComponent
+    FileIconComponent, ImageIconComponent, TrashIconComponent
   ],
   templateUrl: './sidebar.component.html',
 })

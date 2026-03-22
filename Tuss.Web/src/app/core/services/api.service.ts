@@ -1,7 +1,7 @@
 ﻿import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { FileMap, FileVersion } from '../models/file.model';
+import { FileMap, FileVersion, DeletedFile } from '../models/file.model';
 
 /**
  * Enkoderar en sökväg för användning i en URL men bevarar snedstreck (/).
@@ -48,6 +48,20 @@ export class ApiService {
     return this.http.get(`${this.base}/files/${encodePath(name)}`, {
       responseType: 'blob',
     });
+  }
+
+  // ── Papperskorg (Trash) ──────────────────────────────────────────────────
+
+  getTrash(): Observable<DeletedFile[]> {
+    return this.http.get<DeletedFile[]>(`${this.base}/trash`);
+  }
+
+  restoreTrash(id: number): Observable<void> {
+    return this.http.post<void>(`${this.base}/trash/${id}/restore`, null);
+  }
+
+  hardDeleteTrash(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/trash/${id}`);
   }
 
   // ── Versioner ─────────────────────────────────────────────────────────────
