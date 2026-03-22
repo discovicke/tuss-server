@@ -23,6 +23,12 @@ const ARCHIVE_EXTS= new Set(['.zip','.tar','.gz','.rar','.7z','.bz2']);
 
 type IconType = 'image'|'video'|'code'|'text'|'archive'|'file';
 
+interface ConflictInfo {
+  existing: StoredFile;
+  newFile: File;
+  targetPath: string;
+}
+
 @Component({
   selector: 'app-file-browser',
   standalone: true,
@@ -47,6 +53,9 @@ export class FileBrowserComponent implements OnInit {
   trashEntries = signal<DeletedFile[]>([]);
   actionMessage = signal('');
   actionSuccess = signal(false);
+
+  // Konflikthantering
+  uploadConflict = signal<ConflictInfo | null>(null);
 
   // New Folder / Upload
   isCreatingFolder = signal(false);
@@ -287,44 +296,53 @@ onDragLeave(e: DragEvent) {
   this.isDragOver.set(false);
 }
 
-onDrop(e: DragEvent) {
-  e.preventDefault();
-  e.stopPropagation();
-  this.isDragOver.set(false);
+  onDrop(e: DragEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    this.isDragOver.set(false);
 
-  const sourcePath = e.dataTransfer?.getData('application/x-tuss-entry');
-  const targetPath = this.nav.currentPath();
+    const sourcePath = e.dataTransfer?.getData('application/x-tuss-entry');
+    const targetPath = this.nav.currentPath();
 
-  if (sourcePath) {
-    // Intern flytt till nuvarande mapp (om den inte redan är där)
-    const parent = sourcePath.includes('/') ? sourcePath.substring(0, sourcePath.lastIndexOf('/')) : '';
-    if (parent === targetPath) return;
+    if (sourcePath) {
+      const parent = sourcePath.includes('/') ? sourcePath.substring(0, sourcePath.lastIndexOf('/')) : '';
+      if (parent === targetPath) return;
 
-    const shortName = sourcePath.split('/').pop()!;
-    const newPath = targetPath ? `${targetPath}/${shortName}` : shortName;
+      const shortName = sourcePath.split('/').pop()!;
+      const newPath = targetPath ? `${targetPath}/${shortName}` : shortName;
 
-    this.api.moveEntry(sourcePath, newPath).subscribe({
-      next: () => this.load(),
-      error: (err) => this.setAction(`Fel: ${err.status}`, false)
-    });
-    return;
-  }
-
-  // Extern uppladdning
-  const files = e.dataTransfer?.files;
-  if (!files?.length) return;
-  this.loading.set(true);
-  this.api.bulkUpload(targetPath, Array.from(files)).subscribe({
-    next: () => {
-      this.setAction(`${files.length} filer uppladdade`, true);
-      this.load();
-    },
-    error: (err) => {
-      this.loading.set(false);
-      this.setAction(`Fel vid uppladdning: ${err.status}`, false);
+      this.api.moveEntry(sourcePath, newPath).subscribe({
+        next: () => this.load(),
+        error: (err) => this.setAction(`Fel: ${err.status}`, false)
+      });
+      return;
     }
-  });
-}
+
+    const files = e.dataTransfer?.files;
+    if (!files?.length) return;
+
+    // Kolla efter konflikter
+    const file = files[0];
+    const prefix = targetPath ? targetPath + '/' : '';
+    const fullPath = prefix + file.name;
+    const existing = this.nav.allEntries().find(e => e.name === fullPath);
+
+    if (existing && existing.file) {
+      this.uploadConflict.set({ existing, newFile: file, targetPath });
+    } else {
+      this.loading.set(true);
+      this.api.bulkUpload(targetPath, Array.from(files)).subscribe({
+        next: () => {
+          this.setAction(`${files.length} filer uppladdade`, true);
+          this.load();
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.setAction(`Fel vid uppladdning: ${err.status}`, false);
+        }
+      });
+    }
+  }
 
 onDragOverRow(e: DragEvent, entry: StoredFile) {
   if (entry.file) return;
@@ -337,41 +355,50 @@ onDragLeaveRow(e: DragEvent) {
   this.dropTarget.set(null);
 }
 
-onDropOnFolder(e: DragEvent, targetEntry: StoredFile) {
-  if (targetEntry.file) return;
-  e.preventDefault();
-  e.stopPropagation();
-  this.dropTarget.set(null);
+  onDropOnFolder(e: DragEvent, targetEntry: StoredFile) {
+    if (targetEntry.file) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.dropTarget.set(null);
 
-  const sourcePath = e.dataTransfer?.getData('application/x-tuss-entry');
+    const sourcePath = e.dataTransfer?.getData('application/x-tuss-entry');
 
-  if (sourcePath) {
-    if (sourcePath === targetEntry.name) return;
-    if (sourcePath.startsWith(targetEntry.name + '/')) return; // Kan inte flytta mapp in i sig själv
+    if (sourcePath) {
+      if (sourcePath === targetEntry.name) return;
+      if (sourcePath.startsWith(targetEntry.name + '/')) return;
 
-    const shortName = sourcePath.split('/').pop()!;
-    const newPath = `${targetEntry.name}/${shortName}`;
+      const shortName = sourcePath.split('/').pop()!;
+      const newPath = `${targetEntry.name}/${shortName}`;
 
-    this.api.moveEntry(sourcePath, newPath).subscribe({
-      next: () => this.load(),
-      error: (err) => this.setAction(`Fel: ${err.status}`, false)
-    });
-  } else {
-    const files = e.dataTransfer?.files;
-    if (!files?.length) return;
-    this.loading.set(true);
-    this.api.bulkUpload(targetEntry.name, Array.from(files)).subscribe({
-      next: () => {
-        this.setAction(`${files.length} filer uppladdade till ${targetEntry.name}`, true);
-        this.load();
-      },
-      error: (err) => {
-        this.loading.set(false);
-        this.setAction(`Fel: ${err.status}`, false);
+      this.api.moveEntry(sourcePath, newPath).subscribe({
+        next: () => this.load(),
+        error: (err) => this.setAction(`Fel: ${err.status}`, false)
+      });
+    } else {
+      const files = e.dataTransfer?.files;
+      if (!files?.length) return;
+      
+      const file = files[0];
+      const fullPath = targetEntry.name + '/' + file.name;
+      const existing = this.nav.allEntries().find(e => e.name === fullPath);
+
+      if (existing && existing.file) {
+        this.uploadConflict.set({ existing, newFile: file, targetPath: targetEntry.name });
+      } else {
+        this.loading.set(true);
+        this.api.bulkUpload(targetEntry.name, Array.from(files)).subscribe({
+          next: () => {
+            this.setAction(`${files.length} filer uppladdade till ${targetEntry.name}`, true);
+            this.load();
+          },
+          error: (err) => {
+            this.loading.set(false);
+            this.setAction(`Fel: ${err.status}`, false);
+          }
+        });
       }
-    });
+    }
   }
-}
 
   // ── Trash Actions ────────────────────────────────────────────────────────
   restoreFromTrash(item: DeletedFile) {
@@ -414,8 +441,58 @@ onDropOnFolder(e: DragEvent, targetEntry: StoredFile) {
 
   onRestored() {
     this.load();
-    if (this.versionsFor()) {
-      this.api.getVersions(this.versionsFor()!).subscribe({ next: (v) => this.currentVersions.set(v) });
+    if (this.versionsId()) {
+      this.api.getVersionsById(this.versionsId()!).subscribe({ next: (v) => this.currentVersions.set(v) });
+    }
+  }
+
+  // ── Conflict Resolve ─────────────────────────────────────────────────────
+  handleConflictResolve(action: 'replace' | 'keep-both' | 'cancel') {
+    const conflict = this.uploadConflict();
+    if (!conflict) return;
+
+    if (action === 'cancel') {
+      this.uploadConflict.set(null);
+      return;
+    }
+
+    this.loading.set(true);
+    const { newFile, targetPath, existing } = conflict;
+
+    if (action === 'replace') {
+      newFile.arrayBuffer().then(buffer => {
+        this.api.replaceFile(existing.name, new Blob([buffer])).subscribe({
+          next: () => {
+            this.setAction(`"${newFile.name}" ersatt med ny version`, true);
+            this.uploadConflict.set(null);
+            this.load();
+          },
+          error: (e) => {
+            this.loading.set(false);
+            this.setAction(`Fel vid ersättning: ${e.status}`, false);
+          }
+        });
+      });
+    } else if (action === 'keep-both') {
+      const ext = (newFile.name.slice(newFile.name.lastIndexOf('.')) || '');
+      const base = newFile.name.endsWith(ext) ? newFile.name.slice(0, -ext.length) : newFile.name;
+      const newName = `${base} (Kopia)${ext}`;
+      
+      newFile.arrayBuffer().then(buffer => {
+        const renamedBlob = new Blob([buffer]);
+        const prefix = targetPath ? targetPath + '/' : '';
+        this.api.uploadFile(prefix + newName, renamedBlob).subscribe({
+          next: () => {
+            this.setAction(`"${newName}" uppladdad`, true);
+            this.uploadConflict.set(null);
+            this.load();
+          },
+          error: (e) => {
+            this.loading.set(false);
+            this.setAction(`Fel vid uppladdning: ${e.status}`, false);
+          }
+        });
+      });
     }
   }
 
@@ -470,17 +547,26 @@ onDropOnFolder(e: DragEvent, targetEntry: StoredFile) {
     const fileList = Array.from(files);
     const targetPath = this.nav.currentPath();
 
-    this.loading.set(true);
-    this.api.bulkUpload(targetPath, fileList).subscribe({
-      next: () => {
-        this.setAction(`${fileList.length} filer uppladdade`, true);
-        this.load();
-      },
-      error: (err) => {
-        this.loading.set(false);
-        this.setAction(`Fel vid uppladdning: ${err.status}`, false);
-      },
-    });
+    const file = fileList[0];
+    const prefix = targetPath ? targetPath + '/' : '';
+    const fullPath = prefix + file.name;
+    const existing = this.nav.allEntries().find(e => e.name === fullPath);
+
+    if (existing && existing.file) {
+      this.uploadConflict.set({ existing, newFile: file, targetPath });
+    } else {
+      this.loading.set(true);
+      this.api.bulkUpload(targetPath, fileList).subscribe({
+        next: () => {
+          this.setAction(`${fileList.length} filer uppladdade`, true);
+          this.load();
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.setAction(`Fel vid uppladdning: ${err.status}`, false);
+        },
+      });
+    }
   }
 
   // ── Delete ────────────────────────────────────────────────────────────────
