@@ -65,12 +65,24 @@ export class DiffViewerComponent implements OnDestroy {
       const id = this.fileId();
       const a = this.versionA();
       const b = this.versionB();
+      const m = this.mode();
       if (!id || !a || !b) return;
-      this.loadVersions(id, a, b);
+
+      // Alla sidoeffekter (signal-skrivningar, HTTP) körs untracked
+      // så att effecten inte triggas om av sina egna skrivningar.
+      untracked(() => {
+        this.loadSub?.unsubscribe();
+        switch (m) {
+          case 'image': this.loadImages(id, a, b); break;
+          case 'text':  this.loadText(id, a, b);   break;
+          default:      this.loadBinary(id, a, b);  break;
+        }
+      });
     });
   }
 
   ngOnDestroy() {
+    this.loadSub?.unsubscribe();
     this.mergeView?.destroy();
     this.revokeUrls();
   }
