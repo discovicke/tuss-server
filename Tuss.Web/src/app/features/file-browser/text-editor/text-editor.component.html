@@ -1,5 +1,5 @@
-﻿<div class="editor-backdrop">
-  <div class="editor-shell">
+﻿<div class="editor-backdrop" (click)="close()">
+  <div class="editor-shell" (click)="$event.stopPropagation()">
     <!-- Header -->
     <div class="editor-header">
       <span class="editor-title mono">{{ shortName() }}</span>

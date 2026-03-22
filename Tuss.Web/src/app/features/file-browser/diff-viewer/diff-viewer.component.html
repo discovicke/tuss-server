@@ -1,5 +1,5 @@
-﻿<div class="diff-backdrop">
-  <div class="diff-shell">
+﻿<div class="diff-backdrop" (click)="close()">
+  <div class="diff-shell" (click)="$event.stopPropagation()">
     <!-- Header -->
     <div class="diff-header">
       <span class="diff-title mono">{{ shortName() }}</span>

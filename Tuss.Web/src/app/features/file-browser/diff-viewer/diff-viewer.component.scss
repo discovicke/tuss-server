@@ -2,23 +2,33 @@
   position: fixed;
   inset: 0;
   z-index: 300;
-  background: var(--bg-canvas);
+  background: rgba(0, 0, 0, 0.6);
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
   animation: diff-fade-in 150ms ease-out;
 }
 
 .diff-shell {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  width: 100%;
+  max-width: 1100px;
+  height: 80vh;
+  max-height: 800px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
 }
 
 .diff-header {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  height: 48px;
+  height: 44px;
   padding: 0 var(--space-4);
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
@@ -86,15 +96,9 @@
 
 .diff-host {
   height: 100%;
-
-  // MergeView skapar två sida-vid-sida-paneler
-  .cm-mergeView {
-    height: 100%;
-  }
 }
 
 @keyframes diff-fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from { opacity: 0; transform: scale(0.97); }
+  to   { opacity: 1; transform: scale(1); }
 }
-
