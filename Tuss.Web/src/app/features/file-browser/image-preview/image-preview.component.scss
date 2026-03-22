@@ -1,0 +1,48 @@
+﻿.preview-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: var(--space-8);
+  animation: fade-in 150ms ease-out;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 960px;
+  margin-bottom: var(--space-4);
+}
+
+.preview-title {
+  flex: 1;
+  font: 400 var(--text-sm) / 1 var(--font-mono);
+  color: rgba(255, 255, 255, 0.8);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-btn {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.preview-img {
+  max-width: 960px;
+  max-height: calc(100vh - 120px);
+  width: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}

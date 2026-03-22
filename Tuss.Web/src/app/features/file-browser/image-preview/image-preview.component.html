@@ -1,0 +1,22 @@
+﻿@if (store.previewUrl()) {
+  <div class="preview-backdrop" (click)="store.closePreview()">
+    <div class="preview-header" (click)="$event.stopPropagation()">
+      <span class="preview-title">{{ store.previewName() }}</span>
+      <a class="btn btn-ghost btn-sm preview-btn"
+         [href]="store.previewUrl()!"
+         [attr.download]="store.previewName()"
+         title="Ladda ned">
+        <icon-download [size]="15" />
+      </a>
+      <button class="btn btn-ghost btn-icon btn-sm preview-btn"
+              (click)="store.closePreview()"
+              aria-label="Stäng förhandsvisning">
+        <icon-cross [size]="15" />
+      </button>
+    </div>
+    <img class="preview-img"
+         [src]="store.previewUrl()!"
+         [alt]="store.previewName()"
+         (click)="$event.stopPropagation()" />
+  </div>
+}
