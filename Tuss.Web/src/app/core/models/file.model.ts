@@ -8,11 +8,21 @@
   content?: FileMap;
 }
 
+export interface DeletedFile {
+  id: number;
+  name: string;
+  deletedAt: string;
+  isFile: boolean;
+  bytes: number;
+  extension?: string;
+}
+
 export interface FileVersion {
   version: number;
   createdAt: string;
   bytes: number;
   isCurrent: boolean;
+  isDiff?: boolean;
 }
 
 export type FileMap = Record<string, Omit<StoredFile, 'name'>>;

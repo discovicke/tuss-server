@@ -24,6 +24,13 @@ public static class VersionEndpoints
                     bytes     = v.Bytes,
                     mimeType  = v.MimeType,
                     path      = v.PathSnapshot,
+                    isDiff    = v.IsDiff,
+                    isCurrent = v.Version == (file.CurrentVersion ?? 1),
+                });
+
+                return Results.Ok(result);
+            });
+
                     isCurrent = v.Version == (file.CurrentVersion ?? 1),
                 });
 

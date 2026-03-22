@@ -36,6 +36,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(v => v.MimeType).HasDefaultValue(string.Empty);
             entity.Property(v => v.CreatedAt).IsRequired();
             entity.Property(v => v.Bytes).HasDefaultValue(0L);
+            entity.Property(v => v.IsDiff).HasDefaultValue(false);
             entity.HasIndex(v => new { v.FileId, v.Version }).IsUnique();
             entity.HasOne(v => v.File)
                 .WithMany()

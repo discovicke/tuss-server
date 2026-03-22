@@ -14,6 +14,9 @@ public class FileVersion
     public string MimeType   { get; set; } = "";
     public string CreatedAt  { get; set; } = "";
     public long   Bytes      { get; set; }
+    
+    // Indikerar om Content är en full fil eller en diff (patch)
+    public bool   IsDiff     { get; set; } = false;
 
     public StoredFile? File { get; set; }
 }

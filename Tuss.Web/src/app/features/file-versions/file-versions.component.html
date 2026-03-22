@@ -22,6 +22,7 @@
           <span class="file-name">
             v{{ v.version }}
             @if (v.isCurrent) { <span class="badge badge-accent">Aktiv</span> }
+            @if (v.isDiff) { <span class="badge badge-secondary" title="Spara plats genom att bara lagra ändringar">Diff</span> }
           </span>
           <span class="file-meta">{{ v.bytes | fileSize }}</span>
           <span class="file-meta">{{ v.createdAt }}</span>

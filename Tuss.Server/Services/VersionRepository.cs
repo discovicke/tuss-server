@@ -1,9 +1,10 @@
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Tuss.Server.Models;
 
 namespace Tuss.Server.Services;
 
-public class VersionRepository(AppDbContext db)
+public class VersionRepository(AppDbContext db, DiffService diffService)
 {
     public List<FileVersion> GetVersions(long fileId)
     {
@@ -23,15 +24,25 @@ public class VersionRepository(AppDbContext db)
 
     public (byte[]? Content, string MimeType) GetContent(long fileId, int version)
     {
-        var result = db.Versions
+        var targetVersion = db.Versions
             .AsNoTracking()
-            .Where(v => v.FileId == fileId && v.Version == version)
-            .Select(v => new { v.Content, v.MimeType })
-            .FirstOrDefault();
+            .FirstOrDefault(v => v.FileId == fileId && v.Version == version);
 
-        return result is null
-            ? (null, "")
-            : (result.Content, result.MimeType);
+        if (targetVersion is null) return (null, "");
+
+        if (!targetVersion.IsDiff)
+        {
+            return (targetVersion.Content, targetVersion.MimeType);
+        }
+
+        // Om det är en diff behöver vi återskapa innehållet.
+        // För enkelhetens skull i denna implementation sparar vi diffen så att den 
+        // kan rekonstruera filen helt själv (se DiffService.ApplyDiff).
+        if (targetVersion.Content == null) return (null, targetVersion.MimeType);
+        
+        var diffText = Encoding.UTF8.GetString(targetVersion.Content);
+        var reconstructedText = diffService.ApplyDiff("", diffText);
+        return (Encoding.UTF8.GetBytes(reconstructedText), targetVersion.MimeType);
     }
 
     internal void InsertVersion(
@@ -41,7 +52,8 @@ public class VersionRepository(AppDbContext db)
         byte[] content,
         string mimeType,
         string createdAt,
-        long bytes)
+        long bytes,
+        bool isDiff)
     {
         db.Versions.Add(new FileVersion
         {
@@ -52,6 +64,7 @@ public class VersionRepository(AppDbContext db)
             MimeType     = mimeType,
             CreatedAt    = createdAt,
             Bytes        = bytes,
+            IsDiff       = isDiff
         });
     }
 }

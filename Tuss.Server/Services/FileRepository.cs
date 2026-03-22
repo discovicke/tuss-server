@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Text;
+using Microsoft.EntityFrameworkCore;
 using Tuss.Server.Models;
 
 namespace Tuss.Server.Services;
@@ -148,7 +149,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
 
         await db.SaveChangesAsync();
 
-        versions.InsertVersion(newFile.Id, name, 1, content, mimeType, now, bytes);
+        versions.InsertVersion(newFile.Id, name, 1, content, mimeType, now, bytes, false);
         await db.SaveChangesAsync();
         return true;
     }
@@ -181,14 +182,35 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
         }
         else
         {
+            var oldVersion = existing.CurrentVersion ?? 1;
+            var (oldContent, _) = versions.GetContent(existing.Id, oldVersion);
+            
+            var nextVersion = oldVersion + 1;
             existing.Changed = now;
             existing.Bytes = bytes;
             existing.Extension = extension;
             existing.CurrentVersion = nextVersion;
             existing.IsFile = true;
+
+            // Om det är en textfil, skapa en diff för historiken
+            bool isText = mimeType.StartsWith("text/") || mimeType == "application/json";
+            if (isText && oldContent != null)
+            {
+                var oldText = Encoding.UTF8.GetString(oldContent);
+                var newText = Encoding.UTF8.GetString(content);
+                var diff = DiffService.CreateDiff(oldText, newText);
+                var diffBytes = Encoding.UTF8.GetBytes(diff);
+                
+                // Vi sparar diffen i databasen för att spara plats
+                versions.InsertVersion(existing.Id, name, nextVersion, diffBytes, mimeType, now, bytes, true);
+            }
+            else
+            {
+                // För binärfiler sparar vi hela filen (eller om vi saknar gammal version)
+                versions.InsertVersion(existing.Id, name, nextVersion, content, mimeType, now, bytes, false);
+            }
         }
 
-        versions.InsertVersion(existing.Id, name, nextVersion, content, mimeType, now, bytes);
         await db.SaveChangesAsync();
     }
 
