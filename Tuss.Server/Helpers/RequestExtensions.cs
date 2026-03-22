@@ -16,18 +16,15 @@ public static class RequestExtensions
     {
         if (request.ContentType?.ToLower() == "application/octet-stream")
         {
-            // Body är en base64-kodad sträng – avkoda till bytes
-            using var reader = new StreamReader(request.Body);
-            var base64  = await reader.ReadToEndAsync();
-            var content = Convert.FromBase64String(base64);
-
-            // Härled MIME-typ från filtillägget
+            // Body är råbytes – läs direkt och härled MIME-typ från filtillägget
+            using var ms = new MemoryStream();
+            await request.Body.CopyToAsync(ms);
             ContentTypeProvider.TryGetContentType(fileName, out var mimeType);
-            return (content, mimeType ?? "application/octet-stream");
+            return (ms.ToArray(), mimeType ?? "application/octet-stream");
         }
         else
         {
-            // Body är råbytes
+            // Body är råbytes med känd MIME-typ i Content-Type
             using var ms = new MemoryStream();
             await request.Body.CopyToAsync(ms);
             return (ms.ToArray(), request.ContentType ?? "application/octet-stream");
