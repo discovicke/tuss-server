@@ -42,19 +42,46 @@
   top: 48px;
   overflow-y: auto;
 
-  @media (max-width: 768px) {
-    display: none;
+  // Collapsed state: icon-only strip, expands on hover
+  @media (max-width: 1000px) {
+    width: 48px;
+    overflow: hidden;
+    transition: width 200ms ease-out, box-shadow 200ms ease-out;
+    z-index: 50;
+
+    // Hide labels and tree items when collapsed
+    ::ng-deep .nav-label { opacity: 0; transition: opacity 150ms; }
+    ::ng-deep .nav-item-container { opacity: 0; height: 0; overflow: hidden; transition: opacity 150ms, height 150ms; }
+    ::ng-deep .nav-expand-btn,
+    ::ng-deep .nav-expand-spacer { display: none; }
+
+    &:hover {
+      width: 240px;
+      position: fixed;
+      top: 48px;
+      left: 0;
+      height: calc(100vh - 48px);
+      box-shadow: var(--shadow-md);
+      z-index: 200;
+
+      ::ng-deep .nav-label { opacity: 1; }
+      ::ng-deep .nav-item-container { opacity: 1; height: auto; }
+      ::ng-deep .nav-expand-btn,
+      ::ng-deep .nav-expand-spacer { display: flex; }
+    }
   }
 }
 
 // Main content
 .main-content {
   flex: 1;
+  min-width: 0;
   padding: var(--space-8);
   max-width: 1100px;
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  overflow-x: hidden;
 
   @media (max-width: 768px) {
     padding: var(--space-4);

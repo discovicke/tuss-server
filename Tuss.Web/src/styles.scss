@@ -320,6 +320,18 @@ a:hover { color: var(--accent-hover); }
 }
 .file-row:hover .file-actions { opacity: 1; }
 
+/* Responsiv: dölj metadata-kolumner på smala skärmar */
+@media (max-width: 640px) {
+  .file-meta-date { display: none; }
+  .file-meta-size { display: none; }
+  .file-actions { width: auto; opacity: 1; }
+  .file-row { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+}
+@media (max-width: 480px) {
+  .file-actions { width: auto; }
+  .action-spacer { display: none; }
+}
+
 /* Osynlig platshållare — håller slot-positionen */
 .action-spacer {
   display: inline-block;
@@ -376,7 +388,7 @@ a:hover { color: var(--accent-hover); }
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  padding: var(--space-16) var(--space-4);
+  padding: var(--space-8) var(--space-4);
   text-align: center;
 }
 .empty-state h2 {
@@ -429,7 +441,21 @@ a:hover { color: var(--accent-hover); }
 .nav-menu {
   display: flex;
   flex-direction: column;
+  height: 100%;
   padding: var(--space-2) var(--space-1);
+}
+
+.nav-top {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.nav-bottom {
+  flex-shrink: 0;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-2);
+  margin-top: var(--space-2);
 }
 
 .nav-item-container {
@@ -475,10 +501,14 @@ a:hover { color: var(--accent-hover); }
   border: none;
   cursor: pointer;
   text-align: left;
-  flex: 1;
   min-width: 0;
+  width: 100%;
   border-radius: var(--radius-md);
   transition: background 100ms ease-out;
+}
+.nav-item-container .nav-item {
+  flex: 1;
+  width: auto;
 }
 .nav-item:hover { background: var(--bg-elevated); color: var(--text-primary); }
 .nav-item.active { background: var(--accent-subtle); color: var(--accent); font-weight: 500; }
