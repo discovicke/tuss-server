@@ -1,0 +1,62 @@
+﻿<div class="toolbar">
+  <div class="breadcrumbs">
+    @for (crumb of store.nav.breadcrumbs(); track crumb.path; let last = $last) {
+      @if (!last) {
+        <button class="breadcrumb-link" (click)="store.nav.navigateTo(crumb.path)">{{ crumb.label }}</button>
+        <span class="breadcrumb-sep"><icon-chevron-right [size]="15" /></span>
+      } @else {
+        <span class="breadcrumb-current">{{ crumb.label }}</span>
+      }
+    }
+  </div>
+
+  @if (!store.nav.isTrash()) {
+    <div class="toolbar-actions">
+      @if (store.clipboard().mode === 'cut' && store.clipboard().paths.length > 0) {
+        <button class="btn btn-primary" (click)="store.paste()" [disabled]="store.loading()">
+          <span>Klistra in ({{ store.clipboard().paths.length }})</span>
+        </button>
+      }
+
+      <div class="new-menu-container">
+        <button class="btn btn-primary" (click)="store.toggleNewMenu()" [disabled]="store.loading()">
+          <icon-plus [size]="15" />
+          <span>Ny</span>
+        </button>
+
+        @if (store.showNewMenu()) {
+          <div class="context-menu new-menu">
+            <button class="context-menu-item" (click)="store.triggerUpload(fileInput)">
+              <icon-upload [size]="15" />
+              <span>Ladda upp fil</span>
+            </button>
+            <button class="context-menu-item" (click)="store.startCreateFolder()">
+              <icon-folder [size]="15" />
+              <span>Ny mapp</span>
+            </button>
+          </div>
+          <div class="menu-backdrop" (click)="store.showNewMenu.set(false)"></div>
+        }
+        <input type="file" #fileInput style="display:none" multiple (change)="store.onFileSelected(fileInput.files)" />
+      </div>
+
+      <button class="btn btn-ghost btn-icon btn-sm"
+              (click)="store.load()"
+              [disabled]="store.loading()"
+              aria-label="Uppdatera"
+              title="Uppdatera">
+        <icon-reset [size]="15" />
+      </button>
+    </div>
+  } @else {
+    <div class="toolbar-actions">
+      <button class="btn btn-ghost btn-icon btn-sm"
+              (click)="store.load()"
+              [disabled]="store.loading()"
+              aria-label="Uppdatera"
+              title="Uppdatera">
+        <icon-reset [size]="15" />
+      </button>
+    </div>
+  }
+</div>
