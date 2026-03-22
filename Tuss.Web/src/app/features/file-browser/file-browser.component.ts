@@ -1,4 +1,4 @@
-import { Component, inject, effect, HostListener } from '@angular/core';
+import { Component, inject, effect, untracked, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FileBrowserStore } from './file-browser.store';
 import { FileVersionsComponent } from '../file-versions/file-versions.component';
@@ -37,7 +37,7 @@ export class FileBrowserComponent {
     effect(() => {
       this.store.nav.currentPath();
       this.store.nav.isTrash();
-      this.store.load();
+      untracked(() => this.store.load());
     });
   }
 
