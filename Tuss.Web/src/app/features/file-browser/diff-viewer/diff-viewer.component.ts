@@ -6,12 +6,17 @@ import { CommonModule } from '@angular/common';
 import { CrossIconComponent } from '../../../shared/icons/icons';
 import { ApiService } from '../../../core/services/api.service';
 import { languageFromExtension } from '../../../shared/codemirror/language-map';
+import { Subscription, forkJoin } from 'rxjs';
 
 import { EditorState, Extension } from '@codemirror/state';
 import { EditorView, lineNumbers } from '@codemirror/view';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
 import { MergeView } from '@codemirror/merge';
 import { tussTheme, tussHighlightStyle } from '../../../shared/codemirror/tuss-theme';
+
+const IMAGE_EXTS = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif','.bmp']);
+
+type DiffMode = 'text' | 'image' | 'binary';
 
 @Component({
   selector: 'app-diff-viewer',
@@ -23,25 +28,37 @@ import { tussTheme, tussHighlightStyle } from '../../../shared/codemirror/tuss-t
 export class DiffViewerComponent implements OnDestroy {
   private api = inject(ApiService);
 
-  /** Fil-ID */
   fileId = input.required<number>();
-  /** Filnamn för visning */
   fileName = input.required<string>();
-  /** Filändelse, t.ex. '.ts' */
   extension = input<string>('');
-  /** Version A (äldre) */
   versionA = input.required<number>();
-  /** Version B (nyare) */
   versionB = input.required<number>();
 
   closed = output<void>();
 
-  diffHost = viewChild.required<ElementRef<HTMLElement>>('diffHost');
+  diffHost = viewChild<ElementRef<HTMLElement>>('diffHost');
 
   loading = signal(true);
   error = signal('');
 
+  /** Mode baseras direkt på filändelsen */
+  mode = computed<DiffMode>(() => {
+    const ext = this.extension().toLowerCase();
+    if (IMAGE_EXTS.has(ext)) return 'image';
+    if (isTextFile(ext)) return 'text';
+    return 'binary';
+  });
+
+  // Image diff
+  imageUrlA = signal<string | null>(null);
+  imageUrlB = signal<string | null>(null);
+
+  // Storlek (image + binary)
+  blobSizeA = signal(0);
+  blobSizeB = signal(0);
+
   private mergeView: MergeView | null = null;
+  private loadSub: Subscription | null = null;
 
   constructor() {
     effect(() => {
@@ -55,6 +72,7 @@ export class DiffViewerComponent implements OnDestroy {
 
   ngOnDestroy() {
     this.mergeView?.destroy();
+    this.revokeUrls();
   }
 
   shortName(): string {
@@ -63,31 +81,25 @@ export class DiffViewerComponent implements OnDestroy {
     return idx === -1 ? name : name.slice(idx + 1);
   }
 
-  private loadVersions(fileId: number, vA: number, vB: number) {
+  // ── Text diff ─────────────────────────────────────────────────────────
+  private loadText(fileId: number, vA: number, vB: number) {
     this.loading.set(true);
     this.error.set('');
 
-    // Ladda båda versionerna parallellt
-    let contentA = '';
-    let contentB = '';
-    let loaded = 0;
-
-    const onLoaded = () => {
-      loaded++;
-      if (loaded === 2) {
-        this.initMergeView(contentA, contentB);
+    this.loadSub = forkJoin([
+      this.api.downloadVersionById(fileId, vA),
+      this.api.downloadVersionById(fileId, vB),
+    ]).subscribe({
+      next: ([blobA, blobB]) => {
+        Promise.all([blobA.text(), blobB.text()]).then(([textA, textB]) => {
+          this.initMergeView(textA, textB);
+          this.loading.set(false);
+        });
+      },
+      error: () => {
+        this.error.set('Kunde inte ladda versioner');
         this.loading.set(false);
-      }
-    };
-
-    this.api.downloadVersionById(fileId, vA).subscribe({
-      next: (blob) => blob.text().then(t => { contentA = t; onLoaded(); }),
-      error: () => { this.error.set(`Kunde inte ladda version ${vA}`); this.loading.set(false); },
-    });
-
-    this.api.downloadVersionById(fileId, vB).subscribe({
-      next: (blob) => blob.text().then(t => { contentB = t; onLoaded(); }),
-      error: () => { this.error.set(`Kunde inte ladda version ${vB}`); this.loading.set(false); },
+      },
     });
   }
 
@@ -106,12 +118,69 @@ export class DiffViewerComponent implements OnDestroy {
     const lang = languageFromExtension(this.extension());
     if (lang) extensions.push(lang);
 
+    const host = this.diffHost()?.nativeElement;
+    if (!host) return;
+
     this.mergeView = new MergeView({
       a: { doc: oldContent, extensions: [...extensions] },
       b: { doc: newContent, extensions: [...extensions] },
-      parent: this.diffHost().nativeElement,
+      parent: host,
       collapseUnchanged: { margin: 3, minSize: 4 },
     });
+  }
+
+  // ── Image diff ────────────────────────────────────────────────────────
+  private loadImages(fileId: number, vA: number, vB: number) {
+    this.loading.set(true);
+    this.error.set('');
+    this.revokeUrls();
+
+    this.loadSub = forkJoin([
+      this.api.downloadVersionById(fileId, vA),
+      this.api.downloadVersionById(fileId, vB),
+    ]).subscribe({
+      next: ([blobA, blobB]) => {
+        this.imageUrlA.set(URL.createObjectURL(blobA));
+        this.imageUrlB.set(URL.createObjectURL(blobB));
+        this.blobSizeA.set(blobA.size);
+        this.blobSizeB.set(blobB.size);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Kunde inte ladda versioner');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  // ── Binary diff ───────────────────────────────────────────────────────
+  private loadBinary(fileId: number, vA: number, vB: number) {
+    this.loading.set(true);
+    this.error.set('');
+
+    this.loadSub = forkJoin([
+      this.api.downloadVersionById(fileId, vA),
+      this.api.downloadVersionById(fileId, vB),
+    ]).subscribe({
+      next: ([blobA, blobB]) => {
+        this.blobSizeA.set(blobA.size);
+        this.blobSizeB.set(blobB.size);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set('Kunde inte ladda versioner');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  private revokeUrls() {
+    const a = this.imageUrlA();
+    const b = this.imageUrlB();
+    if (a) URL.revokeObjectURL(a);
+    if (b) URL.revokeObjectURL(b);
+    this.imageUrlA.set(null);
+    this.imageUrlB.set(null);
   }
 
   close() {
