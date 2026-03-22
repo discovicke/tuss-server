@@ -1,0 +1,54 @@
+﻿@if (store.uploadConflict(); as conflict) {
+  <div class="preview-backdrop" (click)="store.handleConflictResolve('cancel')">
+    <div class="card panel conflict-modal" (click)="$event.stopPropagation()">
+      <div class="panel-header">
+        <h2 class="panel-title">Filen finns redan</h2>
+        <button class="btn btn-ghost btn-icon btn-sm" (click)="store.handleConflictResolve('cancel')">
+          <icon-cross [size]="15" />
+        </button>
+      </div>
+
+      <div class="conflict-content">
+        <p class="muted conflict-desc">
+          En fil med namnet <strong>{{ conflict.newFile.name }}</strong> finns redan i den här mappen. Vad vill du göra?
+        </p>
+
+        <div class="comparison-grid">
+          <!-- Befintlig fil -->
+          <div class="comparison-item card">
+            <p class="comparison-label">Nuvarande i molnet</p>
+            <div class="comparison-file">
+              <icon-file [size]="20" style="color: var(--accent);" />
+              <span class="comparison-name">{{ store.nav.shortName(conflict.existing.name) }}</span>
+            </div>
+            <p class="comparison-size">{{ conflict.existing.bytes | fileSize }}</p>
+            <p class="comparison-date">Ändrad: {{ conflict.existing.changed }}</p>
+          </div>
+
+          <!-- Ny fil -->
+          <div class="comparison-item card comparison-item-new">
+            <p class="comparison-label comparison-label-accent">Din nya fil</p>
+            <div class="comparison-file">
+              <icon-file [size]="20" style="color: var(--accent);" />
+              <span class="comparison-name">{{ conflict.newFile.name }}</span>
+            </div>
+            <p class="comparison-size">{{ conflict.newFile.size | fileSize }}</p>
+            <p class="comparison-date">Idag</p>
+          </div>
+        </div>
+
+        <div class="conflict-actions">
+          <button class="btn btn-primary" (click)="store.handleConflictResolve('replace')">
+            <span>Ersätt filen i molnet</span>
+            <span class="btn-sub">Skapar en ny version i historiken</span>
+          </button>
+          <button class="btn btn-secondary" (click)="store.handleConflictResolve('keep-both')">
+            <span>Behåll båda filerna</span>
+            <span class="btn-sub">Den nya filen döps om till "{{ conflict.newFile.name }} (Kopia)"</span>
+          </button>
+          <button class="btn btn-ghost" (click)="store.handleConflictResolve('cancel')">Avbryt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
