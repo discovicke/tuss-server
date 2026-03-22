@@ -1,0 +1,30 @@
+﻿@if (confirm.options(); as opts) {
+  <div class="confirm-backdrop" (click)="confirm.resolve(false)">
+    <div class="card panel confirm-modal" (click)="$event.stopPropagation()">
+      <div class="panel-header">
+        <h2 class="panel-title">{{ opts.title }}</h2>
+        <button class="btn btn-ghost btn-icon btn-sm" (click)="confirm.resolve(false)">
+          <icon-cross [size]="15" />
+        </button>
+      </div>
+
+      <div class="confirm-body">
+        <p class="confirm-message">{{ opts.message }}</p>
+
+        <div class="confirm-actions">
+          <button
+            class="btn"
+            [class.btn-danger]="opts.danger !== false"
+            [class.btn-primary]="opts.danger === false"
+            (click)="confirm.resolve(true)">
+            {{ opts.confirmText ?? 'Bekräfta' }}
+          </button>
+          <button class="btn btn-ghost" (click)="confirm.resolve(false)">
+            {{ opts.cancelText ?? 'Avbryt' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
