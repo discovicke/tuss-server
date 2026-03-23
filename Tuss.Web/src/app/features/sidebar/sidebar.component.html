@@ -1,11 +1,17 @@
 ﻿<nav class="nav-menu">
-  <!-- Övre del: filer + mappträd -->
+  <!-- Övre del: Hem, Mina filer, Datorer -->
   <div class="nav-top">
 
-    <!-- Mina filer — collapsible header -->
+    <!-- Hem -->
+    <button class="nav-item" [class.active]="nav.isDashboard()" (click)="nav.navigateToDashboard()">
+      <span class="nav-icon"><icon-home [size]="15" /></span>
+      <span class="nav-label">Hem</span>
+    </button>
+
+    <!-- Mina filer — collapsible -->
     <div class="nav-section-header">
-      <button class="nav-item" [class.active]="isActive('')" (click)="navigate('')">
-        <span class="nav-icon"><icon-home [size]="15" /></span>
+      <button class="nav-item" [class.active]="!nav.isDashboard() && !nav.isTrash() && !nav.isFavorites() && isActive('')" (click)="navigate('')">
+        <span class="nav-icon"><icon-folder [size]="15" /></span>
         <span class="nav-label">Mina filer</span>
       </button>
       <button class="nav-collapse-btn" (click)="filesCollapsed.set(!filesCollapsed())" aria-label="Visa/dölj mappträd">
@@ -18,21 +24,7 @@
     </div>
 
     @if (!filesCollapsed()) {
-      <!-- Rekursivt mappträd -->
       <ng-container *ngTemplateOutlet="folderTree; context: { path: '', depth: 0 }" />
-    } @else {
-      <!-- Senast ändrade filer (visas när trädet är kollapsad) -->
-      @if (recentFiles().length > 0) {
-        <div class="nav-recent">
-          <span class="nav-section-label">Senast ändrade</span>
-          @for (entry of recentFiles(); track entry.name) {
-            <button class="nav-item nav-item-file" (click)="navigate(entry)">
-              <span class="nav-icon"><icon-clock [size]="13" /></span>
-              <span class="nav-label">{{ nav.shortName(entry.name) }}</span>
-            </button>
-          }
-        </div>
-      }
     }
 
     <ng-template #folderTree let-path="path" let-depth="depth">
@@ -76,10 +68,36 @@
         }
       }
     </ng-template>
+
+    <!-- Datorer (placeholder) -->
+    <button class="nav-item nav-item-disabled" disabled>
+      <span class="nav-icon"><icon-monitor [size]="15" /></span>
+      <span class="nav-label">Datorer</span>
+    </button>
   </div>
 
-  <!-- Nedre del: papperskorg fixerad i botten -->
+  <!-- Mitten: Senast ändrade (flexar uppåt mot nav-top) -->
+  <div class="nav-middle">
+    @if (nav.recentFiles().length > 0) {
+      <span class="nav-section-label">Senast ändrade</span>
+      @for (entry of nav.recentFiles(); track entry.name) {
+        <button class="nav-item nav-item-file" (click)="navigate(entry)">
+          <span class="nav-icon"><icon-clock [size]="13" /></span>
+          <span class="nav-label">{{ nav.shortName(entry.name) }}</span>
+        </button>
+      }
+    }
+  </div>
+
+  <!-- Nedre del: Favoriter + Papperskorg -->
   <div class="nav-bottom">
+    <button class="nav-item" [class.active]="nav.isFavorites()" (click)="nav.navigateToFavorites()">
+      <span class="nav-icon"><icon-star-filled [size]="15" /></span>
+      <span class="nav-label">Favoriter</span>
+      @if (nav.favorites().length > 0) {
+        <span class="nav-count">{{ nav.favorites().length }}</span>
+      }
+    </button>
     <button class="nav-item" [class.active]="nav.isTrash()" (click)="nav.navigateToTrash()">
       <span class="nav-icon"><icon-trash [size]="15" /></span>
       <span class="nav-label">Papperskorg</span>

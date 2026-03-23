@@ -1,4 +1,4 @@
-﻿import { Component, inject, signal, computed } from '@angular/core';
+﻿import { Component, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { NavigationService } from '../../core/services/navigation.service';
 import { StoredFile } from '../../core/models/file.model';
@@ -31,13 +31,6 @@ export class SidebarComponent {
   // Collapsible "Mina filer"
   filesCollapsed = signal(false);
 
-  // Senast ändrade filer (visas när Mina filer är kollapsad)
-  recentFiles = computed(() =>
-    this.nav.allEntries()
-      .filter(e => e.file)
-      .sort((a, b) => (b.changed ?? '').localeCompare(a.changed ?? ''))
-      .slice(0, 5)
-  );
 
   /** Returnerar både mappar och filer som är direkta barn av en given sökväg */
   childEntries(parentPath: string) {
@@ -88,9 +81,8 @@ export class SidebarComponent {
       });
       this.nav.navigateTo(target.name);
     } else {
-      // Om det är en fil, vi kan antingen navigera till dess föräldramapp (redan där)
-      // eller trigga en preview om det är en bild.
-      // För tillfället låter vi bara navigeringen ske om det behövs.
+      // File click in sidebar → open preview/editor via pendingFileOpen
+      this.nav.pendingFileOpen.set(target);
       const lastSlash = target.name.lastIndexOf('/');
       const parentPath = lastSlash === -1 ? '' : target.name.slice(0, lastSlash);
       this.nav.navigateTo(parentPath);
