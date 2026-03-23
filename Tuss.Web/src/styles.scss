@@ -311,33 +311,16 @@ a:hover { color: var(--accent-hover); }
 .file-actions {
   display: flex;
   align-items: center;
-  gap: var(--space-1);  /* 4px */
-  width: 124px;         /* 4 slots × 28px + 3 gaps × 4px = 124px */
+  gap: var(--space-1);
   flex-shrink: 0;
   justify-content: flex-end;
-  opacity: 0;
-  transition: opacity 100ms ease-out;
 }
-.file-row:hover .file-actions { opacity: 1; }
 
 /* Responsiv: dölj metadata-kolumner på smala skärmar */
 @media (max-width: 640px) {
   .file-meta-date { display: none; }
   .file-meta-size { display: none; }
-  .file-actions { width: auto; opacity: 1; }
   .file-row { gap: var(--space-2); padding: var(--space-2) var(--space-3); }
-}
-@media (max-width: 480px) {
-  .file-actions { width: auto; }
-  .action-spacer { display: none; }
-}
-
-/* Osynlig platshållare — håller slot-positionen */
-.action-spacer {
-  display: inline-block;
-  width: 28px;
-  height: 28px;
-  flex-shrink: 0;
 }
 
 .action-danger { color: var(--danger); }
