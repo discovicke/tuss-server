@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.SignalR;
+using Tuss.Server.Hubs;
 using Tuss.Server.Services;
 
 namespace Tuss.Server.Endpoints;
@@ -15,7 +17,8 @@ public static class VersionEndpoints
             {
                 filename = Uri.UnescapeDataString(filename);
                 var file = files.GetByName(filename);
-                if (file is null) return Results.NotFound();
+                if (file is null) 
+                    return Results.NotFound();
 
                 var result = versions.GetVersions(file.Id).Select(v => new
                 {
@@ -58,11 +61,13 @@ public static class VersionEndpoints
             {
                 filename = Uri.UnescapeDataString(filename);
                 var file = files.GetByName(filename);
-                if (file is null) return Results.NotFound();
+                if (file is null) 
+                    return Results.NotFound();
 
                 var (content, mimeType) = versions.GetContent(file.Id, version);
-                if (content is null) return Results.NotFound();
-                return Results.File(content, mimeType);
+                return content is null 
+                    ? Results.NotFound() 
+                    : Results.File(content, mimeType);
             });
 
         // Hämta en specifik version baserat på ID och version
@@ -70,23 +75,27 @@ public static class VersionEndpoints
             (long fileId, int version, FileRepository files, VersionRepository versions) =>
             {
                 var (content, mimeType) = versions.GetContent(fileId, version);
-                if (content is null) return Results.NotFound();
-                return Results.File(content, mimeType);
+                return content is null 
+                    ? Results.NotFound() 
+                    : Results.File(content, mimeType);
             });
 
         // Återställ en specifik version
         app.MapPost("/api/files/{filename}/versions/{version:int}/restore",
-            async (string filename, int version, FileRepository files, VersionRepository versions) =>
+            async (string filename, int version, FileRepository files, VersionRepository versions, IHubContext<FileHub> hub) =>
             {
                 filename = Uri.UnescapeDataString(filename);
                 var file = files.GetByName(filename);
-                if (file is null) return Results.NotFound();
+                if (file is null) 
+                    return Results.NotFound();
 
                 var (content, mimeType) = versions.GetContent(file.Id, version);
-                if (content is null) return Results.NotFound();
+                if (content is null) 
+                    return Results.NotFound();
                 
                 // Vid restore skapar vi en NY version med det gamla innehållet
                 await files.UpsertAsync(filename, content, mimeType);
+                await hub.Clients.All.SendAsync("Event", (int)SyncEventType.FileUpdated, filename);
                 return Results.Ok();
             });
     }
