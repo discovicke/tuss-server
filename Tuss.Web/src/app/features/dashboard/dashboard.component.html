@@ -1,0 +1,44 @@
+﻿<div class="dashboard">
+
+  <div class="dash-welcome">
+    <h1 class="dash-title font-serif">Välkommen till Tuss</h1>
+    <p class="dash-subtitle">Inte hela molnet, men din bit av det.</p>
+  </div>
+
+  @if (nav.recentFiles().length > 0) {
+    <section class="dash-section">
+      <h2 class="dash-section-title">
+        <icon-clock [size]="15" />
+        Ta vid där du slutade senast
+      </h2>
+      <p class="dash-subtitle">Dina fem senast ändrade filer:</p>
+      <br />
+      <div class="dash-file-list card">
+        @for (entry of nav.recentFiles(); track entry.name) {
+          <button class="dash-file-row" (click)="openFile(entry)">
+            <span class="file-icon">
+              @switch (iconType(entry)) {
+                @case ('image')   { <icon-image   [size]="15" /> }
+                @case ('code')    { <icon-code    [size]="15" /> }
+                @case ('text')    { <icon-text    [size]="15" /> }
+                @default          { <icon-file    [size]="15" /> }
+              }
+            </span>
+            <span class="dash-file-name">{{ nav.shortName(entry.name) }}</span>
+            <span class="dash-file-path">{{ entry.name }}</span>
+            <span class="dash-file-meta mono">{{ entry.bytes | fileSize }}</span>
+            <span class="dash-file-meta mono">{{ entry.changed }}</span>
+          </button>
+        }
+      </div>
+    </section>
+  } @else {
+    <section class="dash-section">
+      <div class="dash-empty">
+        <p>Inga filer ännu. Gå till <button class="dash-link" (click)="nav.navigateTo('')">Mina filer</button> för att ladda upp.</p>
+      </div>
+    </section>
+  }
+
+</div>
+
