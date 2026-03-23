@@ -1,5 +1,47 @@
-// FileBrowserComponent – minimal host styles
-// Component-specific styles are in each child component.
+// FileBrowserComponent – host styles
+
+// Flex layout: main browser + optional right-side versions panel
+.browser-layout {
+  display: flex;
+  gap: var(--space-6);
+  align-items: flex-start;
+}
+
+.browser-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.browser-aside {
+  width: 340px;
+  flex-shrink: 0;
+  position: sticky;
+  top: calc(48px + var(--space-8));
+  max-height: calc(100vh - 48px - var(--space-8) * 2);
+  overflow-y: auto;
+  animation: slide-in-right 200ms ease-out;
+
+  @media (max-width: 960px) {
+    width: 280px;
+  }
+
+  @media (max-width: 768px) {
+    // Stack below on small screens
+    position: static;
+    width: 100%;
+  }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@media (max-width: 768px) {
+  .browser-layout {
+    flex-direction: column;
+  }
+}
 
 .status-message {
   margin-top: var(--space-3);

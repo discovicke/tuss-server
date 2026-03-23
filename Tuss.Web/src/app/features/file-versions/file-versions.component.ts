@@ -4,18 +4,17 @@ import { FileVersion } from '../../core/models/file.model';
 import { ApiService } from '../../core/services/api.service';
 import { FileSizePipe } from '../../shared/pipes/file-size.pipe';
 import {
-  DotFilledIconComponent, CircleIconComponent, CrossIconComponent,
-  DownloadIconComponent, ResetIconComponent, EyeIconComponent,
+  CrossIconComponent, DownloadIconComponent, ResetIconComponent, EyeIconComponent,
 } from '../../shared/icons/icons';
 
 @Component({
   selector: 'app-file-versions',
   imports: [
     FileSizePipe,
-    DotFilledIconComponent, CircleIconComponent, CrossIconComponent,
-    DownloadIconComponent, ResetIconComponent, EyeIconComponent,
+    CrossIconComponent, DownloadIconComponent, ResetIconComponent, EyeIconComponent,
   ],
   templateUrl: './file-versions.component.html',
+  styleUrl: './file-versions.component.scss',
 })
 export class FileVersionsComponent {
   private api = inject(ApiService);

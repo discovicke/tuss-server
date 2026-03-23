@@ -1,45 +1,61 @@
-﻿<div class="card panel">
-  <div class="panel-header">
-    <h2 class="panel-title">
-      <span class="mono">{{ fileName() }}</span>
-      <span style="font-weight:400; color:var(--text-secondary);"> — Versioner</span>
-    </h2>
+﻿<div class="versions-panel card">
+
+  <!-- Header -->
+  <div class="vp-header">
+    <div>
+      <h2 class="vp-title">Versioner</h2>
+      <p class="vp-filename mono">{{ fileName() }}</p>
+    </div>
     <button class="btn btn-ghost btn-icon btn-sm" (click)="closed.emit()" aria-label="Stäng">
       <icon-cross [size]="15" />
     </button>
   </div>
 
+  <!-- List -->
   @if (versions().length === 0) {
     <p class="muted">Inga versioner hittades.</p>
   } @else {
-    <div class="file-list">
+    <div class="vp-list">
       @for (v of versions(); track v.version) {
-        <div class="file-row">
-          <span class="file-icon" [style.color]="v.isCurrent ? 'var(--accent)' : 'var(--text-tertiary)'">
-            @if (v.isCurrent) { <icon-dot-filled [size]="15" /> }
-            @else { <icon-circle [size]="15" /> }
-          </span>
-          <span class="file-name">
-            v{{ v.version }}
-            @if (v.isCurrent) { <span class="badge badge-accent">Aktiv</span> }
-            @if (v.isDiff) { <span class="badge badge-secondary" title="Spara plats genom att bara lagra ändringar">Diff</span> }
-          </span>
-          <span class="file-meta">{{ v.bytes | fileSize }}</span>
-          <span class="file-meta">{{ v.createdAt }}</span>
-          @if (!v.isCurrent) {
-            <button class="btn btn-ghost btn-icon btn-sm" (click)="compare(v.version)" title="Jämför med aktuell">
-              <icon-eye [size]="15" />
-            </button>
-            <button class="btn btn-secondary btn-sm" (click)="restore(v.version)" [disabled]="restoring()">
-              <icon-reset [size]="15" /> Återställ
-            </button>
-          }
-          <a class="btn btn-ghost btn-icon btn-sm"
-             [href]="downloadUrl(v.version)"
-             target="_blank"
-             [attr.download]="fileName()">
-            <icon-download [size]="15" />
-          </a>
+        <div class="vp-card" [class.vp-card--active]="v.isCurrent">
+
+          <!-- Top row: version number + badges ———— action icons -->
+          <div class="vp-row">
+            <div class="vp-label">
+              <span class="vp-version">v{{ v.version }}</span>
+              @if (v.isCurrent) { <span class="badge badge-accent">Aktiv</span> }
+              @if (v.isDiff) { <span class="badge badge-secondary" title="Sparar plats genom att bara lagra ändringar">Diff</span> }
+            </div>
+            <div class="vp-icons">
+              @if (!v.isCurrent) {
+                <button class="btn btn-ghost btn-icon btn-sm" (click)="compare(v.version)" title="Jämför med aktuell">
+                  <icon-eye [size]="14" />
+                </button>
+              }
+              <a class="btn btn-ghost btn-icon btn-sm"
+                 [href]="downloadUrl(v.version)"
+                 target="_blank"
+                 [attr.download]="fileName()"
+                 title="Ladda ned">
+                <icon-download [size]="14" />
+              </a>
+            </div>
+          </div>
+
+          <!-- Bottom row: meta ———— restore button -->
+          <div class="vp-row">
+            <div class="vp-meta">
+              <span>{{ v.bytes | fileSize }}</span>
+              <span class="vp-meta-sep">·</span>
+              <span>{{ v.createdAt }}</span>
+            </div>
+            @if (!v.isCurrent) {
+              <button class="btn btn-secondary btn-sm" (click)="restore(v.version)" [disabled]="restoring()">
+                <icon-reset [size]="13" /> Återställ
+              </button>
+            }
+          </div>
+
         </div>
       }
     </div>

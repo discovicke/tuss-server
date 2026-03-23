@@ -1,40 +1,49 @@
-<div class="browser-section">
+<div class="browser-layout">
 
-  <!-- Toolbar (breadcrumbs + actions) -->
-  <app-file-toolbar />
+  <!-- Main browser area -->
+  <div class="browser-main">
+    <div class="browser-section">
 
-  <!-- Versions drawer -->
+      <!-- Toolbar (breadcrumbs + actions) -->
+      <app-file-toolbar />
+
+      <!-- Fil- och mapplista -->
+      @if (store.loading() && store.nav.currentEntries().length === 0 && store.trashEntries().length === 0) {
+        <p class="muted">Laddar...</p>
+      } @else {
+
+        <!-- Bulk Bar -->
+        <app-bulk-bar />
+
+        <!-- Innehåll: Papperskorg eller Filutforskare -->
+        @if (store.nav.isTrash()) {
+          <app-trash-list />
+        } @else {
+          <app-file-list />
+        }
+      }
+
+      @if (store.actionMessage()) {
+        <p class="status-message" [class.status-success]="store.actionSuccess()" [class.status-error]="!store.actionSuccess()">
+          {{ store.actionMessage() }}
+        </p>
+      }
+
+    </div>
+  </div>
+
+  <!-- Versions side panel (right) -->
   @if (store.versionsFor()) {
-    <app-file-versions
-      [fileName]="store.versionsFor()!"
-      [fileId]="store.versionsId()"
-      [versions]="store.currentVersions()"
-      (closed)="store.closeVersions()"
-      (restored)="store.onRestored()"
-      (diffRequested)="onDiffRequested($event)"
-    />
-  }
-
-  <!-- Fil- och mapplista -->
-  @if (store.loading() && store.nav.currentEntries().length === 0 && store.trashEntries().length === 0) {
-    <p class="muted">Laddar...</p>
-  } @else {
-
-    <!-- Bulk Bar -->
-    <app-bulk-bar />
-
-    <!-- Innehåll: Papperskorg eller Filutforskare -->
-    @if (store.nav.isTrash()) {
-      <app-trash-list />
-    } @else {
-      <app-file-list />
-    }
-  }
-
-  @if (store.actionMessage()) {
-    <p class="status-message" [class.status-success]="store.actionSuccess()" [class.status-error]="!store.actionSuccess()">
-      {{ store.actionMessage() }}
-    </p>
+    <aside class="browser-aside">
+      <app-file-versions
+        [fileName]="store.versionsFor()!"
+        [fileId]="store.versionsId()"
+        [versions]="store.currentVersions()"
+        (closed)="store.closeVersions()"
+        (restored)="store.onRestored()"
+        (diffRequested)="onDiffRequested($event)"
+      />
+    </aside>
   }
 
 </div>

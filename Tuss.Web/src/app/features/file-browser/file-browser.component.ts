@@ -34,10 +34,32 @@ export class FileBrowserComponent {
   store = inject(FileBrowserStore);
 
   constructor() {
+    // Reload data when path or trash state changes
     effect(() => {
       this.store.nav.currentPath();
       this.store.nav.isTrash();
       untracked(() => this.store.load());
+    });
+
+    // Auto-close versions panel when navigating away from the file's folder
+    effect(() => {
+      const path = this.store.nav.currentPath();
+      const isTrash = this.store.nav.isTrash();
+      untracked(() => {
+        const versionsFile = this.store.versionsFor();
+        if (!versionsFile) return;
+
+        // Close if we went to trash
+        if (isTrash) { this.store.closeVersions(); return; }
+
+        // Close if the file is no longer a child of the current folder
+        const fileFolder = versionsFile.includes('/')
+          ? versionsFile.substring(0, versionsFile.lastIndexOf('/'))
+          : '';
+        if (fileFolder !== path) {
+          this.store.closeVersions();
+        }
+      });
     });
   }
 

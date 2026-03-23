@@ -1,0 +1,120 @@
+﻿// ── Versions panel ──────────────────────────────────────────────────────────
+
+.versions-panel {
+  overflow: hidden;
+}
+
+// ── Header ──────────────────────────────────────────────────────────────────
+
+.vp-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.vp-title {
+  font: 600 var(--text-base) / 1.2 var(--font-sans);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.vp-filename {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+// ── List ────────────────────────────────────────────────────────────────────
+
+.vp-list {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3);
+  gap: var(--space-2);
+}
+
+// ── Individual version card ─────────────────────────────────────────────────
+
+.vp-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3);
+  border-radius: var(--radius-md);
+  border-left: 3px solid transparent;
+  background: var(--bg-canvas);
+  transition: background 120ms, border-color 120ms;
+
+  &:hover {
+    background: var(--bg-elevated);
+  }
+}
+
+.vp-card--active {
+  border-left-color: var(--accent);
+  background: var(--accent-subtle);
+
+  &:hover {
+    background: var(--accent-subtle);
+  }
+
+  .vp-version {
+    color: var(--accent);
+  }
+}
+
+// ── Shared row layout (flex, space-between) ─────────────────────────────────
+
+.vp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 28px;
+}
+
+// ── Top row: label + icons ──────────────────────────────────────────────────
+
+.vp-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.vp-version {
+  font: 600 var(--text-base) / 1 var(--font-sans);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.vp-icons {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-shrink: 0;
+}
+
+// ── Bottom row: meta + restore ──────────────────────────────────────────────
+
+.vp-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: 400 var(--text-xs) / 1.3 var(--font-mono);
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.vp-meta-sep {
+  color: var(--border);
+  user-select: none;
+}
