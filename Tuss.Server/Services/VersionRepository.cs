@@ -28,7 +28,8 @@ public class VersionRepository(AppDbContext db, DiffService diffService)
             .AsNoTracking()
             .FirstOrDefault(v => v.FileId == fileId && v.Version == version);
 
-        if (targetVersion is null) return (null, "");
+        if (targetVersion is null) 
+            return (null, "");
 
         if (!targetVersion.IsDiff)
         {

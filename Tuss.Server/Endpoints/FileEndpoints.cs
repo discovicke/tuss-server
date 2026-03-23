@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.StaticFiles;
 using Tuss.Server.Helpers;
 using Tuss.Server.Hubs;
 using Tuss.Server.Services;
@@ -10,6 +11,7 @@ namespace Tuss.Server.Endpoints;
 /// </summary>
 public static class FileEndpoints
 {
+    private static readonly FileExtensionContentTypeProvider ContentTypeProvider = new();
     public static void MapFileEndpoints(this IEndpointRouteBuilder app)
     {
         // GET /api/files – alla filer och mappar (top-level med nästlat innehåll)
@@ -39,6 +41,14 @@ public static class FileEndpoints
             {
                 var (stream, mimeType) = files.OpenRead(entry);
                 if (stream is null) return Results.NotFound();
+
+                // Fallback: härleda MIME-typ från filändelsen om lagrad typ är okänd/generisk
+                if (string.IsNullOrEmpty(mimeType) || mimeType == "application/octet-stream")
+                {
+                    ContentTypeProvider.TryGetContentType(entry.Name, out var fallback);
+                    if (!string.IsNullOrEmpty(fallback)) 
+                        mimeType = fallback;
+                }
 
                 FileDtoMapper.ApplyHeaders(context, entry);
                 return Results.Stream(stream, mimeType);

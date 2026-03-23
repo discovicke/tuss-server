@@ -72,7 +72,15 @@ public class FileRepository(AppDbContext db, VersionRepository versions, DiffSer
     {
         var version = file.CurrentVersion ?? 1;
         var (content, mimeType) = versions.GetContent(file.Id, version);
-        return content is null ? (null, "") : (new MemoryStream(content, writable: false), mimeType);
+        
+        if (content == null)
+        {
+            Console.WriteLine($"[FileRepo] WARNING: Content is NULL for {file.Name} v{version}");
+            return (null, "");
+        }
+        
+        Console.WriteLine($"[FileRepo] Reading {file.Name} v{version}: {content.Length} bytes, MIME: {mimeType}");
+        return (new MemoryStream(content, writable: false), mimeType);
     }
 
     public bool CreateFolder(string name)

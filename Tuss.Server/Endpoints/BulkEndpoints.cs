@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.AspNetCore.StaticFiles;
 using Tuss.Server.Hubs;
 using Tuss.Server.Models;
 using Tuss.Server.Services;
@@ -10,6 +11,7 @@ namespace Tuss.Server.Endpoints;
 /// </summary>
 public static class BulkEndpoints
 {
+    private static readonly FileExtensionContentTypeProvider ContentTypeProvider = new();
     public static void MapBulkEndpoints(this IEndpointRouteBuilder app)
     {
         // Bulk-radera
@@ -71,7 +73,15 @@ public static class BulkEndpoints
 
                 using var ms = new MemoryStream();
                 await file.CopyToAsync(ms);
-                var mimeType = file.ContentType ?? "application/octet-stream";
+
+                // Härleda MIME-typ från filändelsen om webbläsaren inte angett en giltig typ
+                var mimeType = file.ContentType;
+                if (string.IsNullOrEmpty(mimeType) || mimeType == "application/octet-stream")
+                {
+                    ContentTypeProvider.TryGetContentType(file.FileName, out mimeType);
+                    mimeType ??= "application/octet-stream";
+                }
+
                 await files.UpsertAsync(path, ms.ToArray(), mimeType);
 
                 var eventType = existedBefore 
