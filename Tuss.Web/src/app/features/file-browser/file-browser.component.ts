@@ -26,6 +26,9 @@ import { DiffViewerComponent } from './diff-viewer/diff-viewer.component';
   ],
   templateUrl: './file-browser.component.html',
   styleUrl: './file-browser.component.scss',
+  host: {
+    '(window:keydown)': 'onKeyDown($event)',
+  },
 })
 export class FileBrowserComponent {
   store = inject(FileBrowserStore);
@@ -47,7 +50,6 @@ export class FileBrowserComponent {
     this.store.openDiff(fileId, fileName, ext, event.versionA, event.versionB);
   }
 
-  @HostListener('window:keydown', ['$event'])
   onKeyDown(e: KeyboardEvent) {
     const isInput = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
     if (isInput) return;
