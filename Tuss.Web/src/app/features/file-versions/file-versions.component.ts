@@ -6,6 +6,7 @@ import { FileSizePipe } from '../../shared/pipes/file-size.pipe';
 import {
   CrossIconComponent, DownloadIconComponent, ResetIconComponent, EyeIconComponent,
 } from '../../shared/icons/icons';
+import { ToastService } from '../../shared/toast/toast.service';
 
 @Component({
   selector: 'app-file-versions',
@@ -19,6 +20,7 @@ import {
 export class FileVersionsComponent {
   private api = inject(ApiService);
   private destroyRef = inject(DestroyRef);
+  private toast = inject(ToastService);
 
   fileName = input.required<string>();
   fileId = input<number | null>(null);
@@ -28,8 +30,6 @@ export class FileVersionsComponent {
   diffRequested = output<{ versionA: number; versionB: number }>();
 
   restoring = signal(false);
-  message = signal('');
-  success = signal(false);
 
   downloadUrl(version: number): string {
     if (this.fileId()) {
@@ -41,20 +41,17 @@ export class FileVersionsComponent {
 
   restore(version: number) {
     this.restoring.set(true);
-    this.message.set('');
 
     this.api.restoreVersion(this.fileName(), version).pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       next: () => {
-        this.success.set(true);
-        this.message.set(`Återställd till v${version}`);
+        this.toast.show(`Återställd till v${version}`, 'success');
         this.restoring.set(false);
         this.restored.emit();
       },
       error: (e) => {
-        this.success.set(false);
-        this.message.set(`Fel: ${e.status}`);
+        this.toast.show(`Fel: ${e.status}`, 'error');
         this.restoring.set(false);
       },
     });

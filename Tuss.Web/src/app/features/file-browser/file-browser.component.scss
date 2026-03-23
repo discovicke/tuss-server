@@ -43,17 +43,3 @@
   }
 }
 
-.status-message {
-  margin-top: var(--space-3);
-  font-size: var(--text-sm);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-}
-
-.status-success {
-  color: var(--success, #22c55e);
-}
-
-.status-error {
-  color: var(--danger);
-}

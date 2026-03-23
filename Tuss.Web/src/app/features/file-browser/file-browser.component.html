@@ -23,11 +23,6 @@
         }
       }
 
-      @if (store.actionMessage()) {
-        <p class="status-message" [class.status-success]="store.actionSuccess()" [class.status-error]="!store.actionSuccess()">
-          {{ store.actionMessage() }}
-        </p>
-      }
 
     </div>
   </div>

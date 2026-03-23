@@ -60,10 +60,4 @@
       }
     </div>
   }
-
-  @if (message()) {
-    <p class="status-message" [class.status-success]="success()" [class.status-error]="!success()">
-      {{ message() }}
-    </p>
-  }
 </div>

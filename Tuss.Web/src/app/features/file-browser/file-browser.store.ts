@@ -1,8 +1,9 @@
-﻿import { Injectable, inject, signal, DestroyRef } from '@angular/core';
+import { Injectable, inject, signal, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../core/services/api.service';
 import { NavigationService } from '../../core/services/navigation.service';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm.service';
+import { ToastService } from '../../shared/toast/toast.service';
 import { StoredFile, FileVersion, DeletedFile } from '../../core/models/file.model';
 import { isTextFile } from '../../shared/codemirror/language-map';
 
@@ -28,6 +29,7 @@ export type IconType = 'image'|'video'|'code'|'text'|'archive'|'file';
 export class FileBrowserStore {
   private api = inject(ApiService);
   private confirmService = inject(ConfirmService);
+  private toast = inject(ToastService);
   private destroyRef = inject(DestroyRef);
   nav = inject(NavigationService);
 
@@ -37,8 +39,6 @@ export class FileBrowserStore {
   versionsId = signal<number | null>(null);
   currentVersions = signal<FileVersion[]>([]);
   trashEntries = signal<DeletedFile[]>([]);
-  actionMessage = signal('');
-  actionSuccess = signal(false);
 
   uploadConflict = signal<ConflictInfo | null>(null);
 
@@ -148,12 +148,12 @@ export class FileBrowserStore {
     this.loading.set(true);
     this.api.bulkDelete(paths).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.setAction(`${paths.length} objekt borttagna`, true);
+        this.toast.show(`${paths.length} objekt borttagna`, 'success');
         this.load();
       },
       error: (e) => {
         this.loading.set(false);
-        this.setAction(`Fel: ${e.status}`, false);
+        this.toast.show(`Fel: ${e.status}`, 'error');
       },
     });
   }
@@ -163,12 +163,12 @@ export class FileBrowserStore {
     if (!paths.length) return;
     this.clipboard.set({ paths, mode: 'cut' });
     this.selectedPaths.update(s => { s.clear(); return s; });
-    this.setAction(`${paths.length} objekt klippta`, true);
+    this.toast.show(`${paths.length} objekt klippta`, 'success');
   }
 
   cutEntry(entry: StoredFile) {
     this.clipboard.set({ paths: [entry.name], mode: 'cut' });
-    this.setAction(`"${this.nav.shortName(entry.name)}" klippt`, true);
+    this.toast.show(`"${this.nav.shortName(entry.name)}" klippt`, 'success');
   }
 
   paste() {
@@ -181,13 +181,13 @@ export class FileBrowserStore {
     if (cb.mode === 'cut') {
       this.api.bulkMove(cb.paths, target).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => {
-          this.setAction(`${cb.paths.length} objekt klistrades in`, true);
+          this.toast.show(`${cb.paths.length} objekt klistrades in`, 'success');
           this.clipboard.set({ paths: [], mode: null });
           this.load();
         },
         error: (e) => {
           this.loading.set(false);
-          this.setAction(`Fel: ${e.status}`, false);
+          this.toast.show(`Fel: ${e.status}`, 'error');
         },
       });
     }
@@ -200,14 +200,14 @@ export class FileBrowserStore {
     this.loading.set(true);
     this.api.bulkMove(paths, targetPath).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.setAction(`${paths.length} objekt flyttades till ${targetPath || 'Roten'}`, true);
+        this.toast.show(`${paths.length} objekt flyttades till ${targetPath || 'Roten'}`, 'success');
         this.selectedPaths.update(s => { s.clear(); return s; });
         this.showMoveMenu.set(false);
         this.load();
       },
       error: (e) => {
         this.loading.set(false);
-        this.setAction(`Fel: ${e.status}`, false);
+        this.toast.show(`Fel: ${e.status}`, 'error');
       },
     });
   }
@@ -323,7 +323,7 @@ export class FileBrowserStore {
 
       this.api.moveEntry(sourcePath, newPath).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => this.load(),
-        error: (err) => this.setAction(`Fel: ${err.status}`, false),
+        error: (err) => this.toast.show(`Fel: ${err.status}`, 'error'),
       });
       return;
     }
@@ -342,12 +342,12 @@ export class FileBrowserStore {
       this.loading.set(true);
       this.api.bulkUpload(targetPath, Array.from(files)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => {
-          this.setAction(`${files.length} filer uppladdade`, true);
+          this.toast.show(`${files.length} filer uppladdade`, 'success');
           this.load();
         },
         error: (err) => {
           this.loading.set(false);
-          this.setAction(`Fel vid uppladdning: ${err.status}`, false);
+          this.toast.show(`Fel vid uppladdning: ${err.status}`, 'error');
         },
       });
     }
@@ -381,7 +381,7 @@ export class FileBrowserStore {
 
       this.api.moveEntry(sourcePath, newPath).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => this.load(),
-        error: (err) => this.setAction(`Fel: ${err.status}`, false),
+        error: (err) => this.toast.show(`Fel: ${err.status}`, 'error'),
       });
     } else {
       const files = e.dataTransfer?.files;
@@ -397,12 +397,12 @@ export class FileBrowserStore {
         this.loading.set(true);
         this.api.bulkUpload(targetEntry.name, Array.from(files)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: () => {
-            this.setAction(`${files.length} filer uppladdade till ${targetEntry.name}`, true);
+            this.toast.show(`${files.length} filer uppladdade till ${targetEntry.name}`, 'success');
             this.load();
           },
           error: (err) => {
             this.loading.set(false);
-            this.setAction(`Fel: ${err.status}`, false);
+            this.toast.show(`Fel: ${err.status}`, 'error');
           },
         });
       }
@@ -414,12 +414,12 @@ export class FileBrowserStore {
     this.loading.set(true);
     this.api.restoreTrash(item.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.setAction(`"${this.nav.shortName(item.name)}" återställd`, true);
+        this.toast.show(`"${this.nav.shortName(item.name)}" återställd`, 'success');
         this.load();
       },
       error: (e) => {
         this.loading.set(false);
-        this.setAction(`Fel vid återställning: ${e.status}`, false);
+        this.toast.show(`Fel vid återställning: ${e.status}`, 'error');
       },
     });
   }
@@ -435,12 +435,12 @@ export class FileBrowserStore {
     this.loading.set(true);
     this.api.hardDeleteTrash(item.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.setAction(`"${this.nav.shortName(item.name)}" permanent raderad`, true);
+        this.toast.show(`"${this.nav.shortName(item.name)}" permanent raderad`, 'success');
         this.load();
       },
       error: (e) => {
         this.loading.set(false);
-        this.setAction(`Fel: ${e.status}`, false);
+        this.toast.show(`Fel: ${e.status}`, 'error');
       },
     });
   }
@@ -483,13 +483,13 @@ export class FileBrowserStore {
       newFile.arrayBuffer().then(buffer => {
         this.api.replaceFile(existing.name, new Blob([buffer])).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: () => {
-            this.setAction(`"${newFile.name}" ersatt med ny version`, true);
+            this.toast.show(`"${newFile.name}" ersatt med ny version`, 'success');
             this.uploadConflict.set(null);
             this.load();
           },
           error: (e) => {
             this.loading.set(false);
-            this.setAction(`Fel vid ersättning: ${e.status}`, false);
+            this.toast.show(`Fel vid ersättning: ${e.status}`, 'error');
           },
         });
       });
@@ -503,13 +503,13 @@ export class FileBrowserStore {
         const prefix = targetPath ? targetPath + '/' : '';
         this.api.uploadFile(prefix + newName, renamedBlob).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: () => {
-            this.setAction(`"${newName}" uppladdad`, true);
+            this.toast.show(`"${newName}" uppladdad`, 'success');
             this.uploadConflict.set(null);
             this.load();
           },
           error: (e) => {
             this.loading.set(false);
-            this.setAction(`Fel vid uppladdning: ${e.status}`, false);
+            this.toast.show(`Fel vid uppladdning: ${e.status}`, 'error');
           },
         });
       });
@@ -548,11 +548,11 @@ export class FileBrowserStore {
         this.isCreatingFolder.set(false);
         this.newFolderName.set('');
         this.load();
-        this.setAction(`Mappen "${name}" skapades`, true);
+        this.toast.show(`Mappen "${name}" skapades`, 'success');
       },
       error: (e) => {
         this.loading.set(false);
-        this.setAction(e.status === 409 ? `Mappen finns redan.` : `Fel: ${e.status}`, false);
+        this.toast.show(e.status === 409 ? `Mappen finns redan.` : `Fel: ${e.status}`, 'error');
       },
     });
   }
@@ -578,12 +578,12 @@ export class FileBrowserStore {
       this.loading.set(true);
       this.api.bulkUpload(targetPath, fileList).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => {
-          this.setAction(`${fileList.length} filer uppladdade`, true);
+          this.toast.show(`${fileList.length} filer uppladdade`, 'success');
           this.load();
         },
         error: (err) => {
           this.loading.set(false);
-          this.setAction(`Fel vid uppladdning: ${err.status}`, false);
+          this.toast.show(`Fel vid uppladdning: ${err.status}`, 'error');
         },
       });
     }
@@ -600,11 +600,11 @@ export class FileBrowserStore {
     if (!ok) return;
     this.api.deleteFile(name).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.setAction(`"${this.nav.shortName(name)}" borttagen`, true);
+        this.toast.show(`"${this.nav.shortName(name)}" borttagen`, 'success');
         if (this.versionsFor() === name) this.closeVersions();
         this.load();
       },
-      error: (e) => this.setAction(`Fel: ${e.status}`, false),
+      error: (e) => this.toast.show(`Fel: ${e.status}`, 'error'),
     });
   }
 
@@ -618,21 +618,15 @@ export class FileBrowserStore {
     if (!ok) return;
     this.api.deleteFolder(name).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
-        this.setAction(`Mappen "${this.nav.shortName(name)}" borttagen`, true);
+        this.toast.show(`Mappen "${this.nav.shortName(name)}" borttagen`, 'success');
         if (this.nav.currentPath() === name || this.nav.currentPath().startsWith(name + '/')) {
           const idx = name.lastIndexOf('/');
           this.nav.navigateTo(idx === -1 ? '' : name.slice(0, idx));
         }
         this.load();
       },
-      error: (e) => this.setAction(`Fel: ${e.status}`, false),
+      error: (e) => this.toast.show(`Fel: ${e.status}`, 'error'),
     });
-  }
-
-  // ── Helpers ──────────────────────────────────────────────────────────────
-  setAction(msg: string, ok: boolean) {
-    this.actionMessage.set(msg);
-    this.actionSuccess.set(ok);
   }
 }
 
