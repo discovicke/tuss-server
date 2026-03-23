@@ -1,13 +1,12 @@
-﻿import { Component, inject, signal } from '@angular/core';
+﻿import { Component, inject, signal, computed } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { NavigationService } from '../../core/services/navigation.service';
 import { StoredFile } from '../../core/models/file.model';
 import {
   HomeIconComponent, FolderIconComponent, FolderOpenIconComponent,
   ChevronRightIconComponent, ChevronDownIconComponent,
-  FileIconComponent, ImageIconComponent, VideoIconComponent,
-  CodeIconComponent, TextIconComponent, ArchiveIconComponent,
-  TrashIconComponent
+  FileIconComponent, ImageIconComponent,
+  TrashIconComponent, ClockIconComponent,
 } from '../../shared/icons/icons';
 
 const IMAGE_EXTS  = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif','.bmp']);
@@ -17,7 +16,7 @@ const IMAGE_EXTS  = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif'
   imports: [
     NgTemplateOutlet, HomeIconComponent, FolderIconComponent,
     FolderOpenIconComponent, ChevronRightIconComponent, ChevronDownIconComponent,
-    FileIconComponent, ImageIconComponent, TrashIconComponent
+    FileIconComponent, ImageIconComponent, TrashIconComponent, ClockIconComponent,
   ],
   templateUrl: './sidebar.component.html',
 })
@@ -26,6 +25,17 @@ export class SidebarComponent {
 
   // Håller koll på vilka mappar som är expanderade manuellt
   expandedPaths = signal<Set<string>>(new Set<string>());
+
+  // Collapsible "Mina filer"
+  filesCollapsed = signal(false);
+
+  // Senast ändrade filer (visas när Mina filer är kollapsad)
+  recentFiles = computed(() =>
+    this.nav.allEntries()
+      .filter(e => e.file)
+      .sort((a, b) => (b.changed ?? '').localeCompare(a.changed ?? ''))
+      .slice(0, 5)
+  );
 
   /** Returnerar både mappar och filer som är direkta barn av en given sökväg */
   childEntries(parentPath: string) {

@@ -518,6 +518,48 @@ a:hover { color: var(--accent-hover); }
   white-space: nowrap;
 }
 
+/* Collapsible section header */
+.nav-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0;
+
+  .nav-item { flex: 1; width: auto; }
+}
+
+.nav-collapse-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  transition: color 100ms, background 100ms;
+
+  &:hover {
+    color: var(--text-primary);
+    background: var(--bg-elevated);
+  }
+}
+
+.nav-section-label {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  font: 500 var(--text-xs) / 1 var(--font-sans);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.nav-recent {
+  padding-top: var(--space-1);
+}
+
 /* === Toolbar === */
 .toolbar {
   display: flex;

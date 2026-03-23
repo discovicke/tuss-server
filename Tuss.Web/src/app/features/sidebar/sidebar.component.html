@@ -1,13 +1,39 @@
 ﻿<nav class="nav-menu">
   <!-- Övre del: filer + mappträd -->
   <div class="nav-top">
-    <button class="nav-item" [class.active]="isActive('')" (click)="navigate('')">
-      <span class="nav-icon"><icon-home [size]="15" /></span>
-      <span class="nav-label">Mina filer</span>
-    </button>
 
-    <!-- Rekursivt mappträd -->
-    <ng-container *ngTemplateOutlet="folderTree; context: { path: '', depth: 0 }" />
+    <!-- Mina filer — collapsible header -->
+    <div class="nav-section-header">
+      <button class="nav-item" [class.active]="isActive('')" (click)="navigate('')">
+        <span class="nav-icon"><icon-home [size]="15" /></span>
+        <span class="nav-label">Mina filer</span>
+      </button>
+      <button class="nav-collapse-btn" (click)="filesCollapsed.set(!filesCollapsed())" aria-label="Visa/dölj mappträd">
+        @if (filesCollapsed()) {
+          <icon-chevron-right [size]="12" />
+        } @else {
+          <icon-chevron-down [size]="12" />
+        }
+      </button>
+    </div>
+
+    @if (!filesCollapsed()) {
+      <!-- Rekursivt mappträd -->
+      <ng-container *ngTemplateOutlet="folderTree; context: { path: '', depth: 0 }" />
+    } @else {
+      <!-- Senast ändrade filer (visas när trädet är kollapsad) -->
+      @if (recentFiles().length > 0) {
+        <div class="nav-recent">
+          <span class="nav-section-label">Senast ändrade</span>
+          @for (entry of recentFiles(); track entry.name) {
+            <button class="nav-item nav-item-file" (click)="navigate(entry)">
+              <span class="nav-icon"><icon-clock [size]="13" /></span>
+              <span class="nav-label">{{ nav.shortName(entry.name) }}</span>
+            </button>
+          }
+        </div>
+      }
+    }
 
     <ng-template #folderTree let-path="path" let-depth="depth">
       @for (entry of childEntries(path); track entry.name) {
