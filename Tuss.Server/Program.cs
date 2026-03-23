@@ -1,4 +1,5 @@
 using Tuss.Server.Endpoints;
+using Tuss.Server.Hubs;
 using Microsoft.EntityFrameworkCore;
 using Tuss.Server.Services;
 
@@ -11,6 +12,7 @@ builder.WebHost.ConfigureKestrel(options =>
 
 builder.Services.AddOpenApi();
 builder.Services.AddCors();
+builder.Services.AddSignalR();
 
 
 // Registrera databasen och repositories
@@ -46,6 +48,10 @@ app.UseStaticFiles();
 app.MapBulkEndpoints();       // Måste registreras före fil-endpoints (mer specifika rutter först)
 app.MapVersionEndpoints();
 app.MapFileEndpoints();
+
+// ─── SignalR ─────────────────────────────────────────────────────────────────
+
+app.MapHub<FileHub>("/api/events/signalr");
 
 // ─── SPA fallback ────────────────────────────────────────────────────────────
 
