@@ -3,7 +3,7 @@
 /// <summary>
 /// Typ av händelse som skickas via SignalR.
 /// </summary>
-public enum FileEventType
+public enum SyncEventType
 {
     FileCreated,
     FileUpdated,
