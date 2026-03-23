@@ -6,7 +6,8 @@ import {
   HomeIconComponent, FolderIconComponent, FolderOpenIconComponent,
   ChevronRightIconComponent, ChevronDownIconComponent,
   FileIconComponent, ImageIconComponent,
-  TrashIconComponent, ClockIconComponent,
+  TrashIconComponent, ClockIconComponent, StarFilledIconComponent,
+  MonitorIconComponent,
 } from '../../shared/icons/icons';
 
 const IMAGE_EXTS  = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif','.bmp']);
@@ -17,6 +18,7 @@ const IMAGE_EXTS  = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif'
     NgTemplateOutlet, HomeIconComponent, FolderIconComponent,
     FolderOpenIconComponent, ChevronRightIconComponent, ChevronDownIconComponent,
     FileIconComponent, ImageIconComponent, TrashIconComponent, ClockIconComponent,
+    StarFilledIconComponent, MonitorIconComponent,
   ],
   templateUrl: './sidebar.component.html',
 })

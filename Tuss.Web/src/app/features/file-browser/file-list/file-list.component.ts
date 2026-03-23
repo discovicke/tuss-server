@@ -7,6 +7,7 @@ import {
   DownloadIconComponent, TrashIconComponent, ImageIconComponent,
   VideoIconComponent, CodeIconComponent, TextIconComponent,
   ArchiveIconComponent, ScissorsIconComponent, DotsHorizontalIconComponent,
+  StarIconComponent, StarFilledIconComponent,
 } from '../../../shared/icons/icons';
 
 @Component({
@@ -17,6 +18,7 @@ import {
     DownloadIconComponent, TrashIconComponent, ImageIconComponent,
     VideoIconComponent, CodeIconComponent, TextIconComponent,
     ArchiveIconComponent, ScissorsIconComponent, DotsHorizontalIconComponent,
+    StarIconComponent, StarFilledIconComponent,
   ],
   templateUrl: './file-list.component.html',
   styleUrl: './file-list.component.scss',

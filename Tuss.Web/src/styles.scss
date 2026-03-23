@@ -430,9 +430,17 @@ a:hover { color: var(--accent-hover); }
 }
 
 .nav-top {
+  flex-shrink: 0;
+}
+
+.nav-middle {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: var(--space-2);
 }
 
 .nav-bottom {
@@ -496,6 +504,17 @@ a:hover { color: var(--accent-hover); }
 }
 .nav-item:hover { background: var(--bg-elevated); color: var(--text-primary); }
 .nav-item.active { background: var(--accent-subtle); color: var(--accent); font-weight: 500; }
+
+.nav-item-disabled {
+  opacity: 0.45;
+  cursor: not-allowed !important;
+}
+
+.nav-count {
+  margin-left: auto;
+  font: 500 var(--text-xs) / 1 var(--font-sans);
+  color: var(--text-tertiary);
+}
 
 .nav-item-file {
   color: var(--text-tertiary) !important;
