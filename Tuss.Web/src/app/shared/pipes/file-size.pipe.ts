@@ -1,6 +1,6 @@
 ﻿import { Pipe, PipeTransform } from '@angular/core';
 
-@Pipe({ name: 'fileSize', standalone: true })
+@Pipe({ name: 'fileSize' })
 export class FileSizePipe implements PipeTransform {
   transform(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
@@ -8,4 +8,3 @@ export class FileSizePipe implements PipeTransform {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 }
-

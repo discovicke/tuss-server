@@ -2,7 +2,6 @@
   Component, inject, signal, computed, effect, untracked, ElementRef, viewChild,
   input, output, OnDestroy,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { CrossIconComponent } from '../../../shared/icons/icons';
 import { FileSizePipe } from '../../../shared/pipes/file-size.pipe';
 import { ApiService } from '../../../core/services/api.service';
@@ -21,8 +20,7 @@ type DiffMode = 'text' | 'image' | 'binary';
 
 @Component({
   selector: 'app-diff-viewer',
-  standalone: true,
-  imports: [CommonModule, CrossIconComponent, FileSizePipe],
+  imports: [CrossIconComponent, FileSizePipe],
   templateUrl: './diff-viewer.component.html',
   styleUrl: './diff-viewer.component.scss',
 })
@@ -200,5 +198,3 @@ export class DiffViewerComponent implements OnDestroy {
     this.closed.emit();
   }
 }
-
-

@@ -1,5 +1,4 @@
-import { Component, inject, effect, untracked, HostListener } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, effect, untracked } from '@angular/core';
 import { FileBrowserStore } from './file-browser.store';
 import { FileVersionsComponent } from '../file-versions/file-versions.component';
 import { FileToolbarComponent } from './file-toolbar/file-toolbar.component';
@@ -13,10 +12,8 @@ import { DiffViewerComponent } from './diff-viewer/diff-viewer.component';
 
 @Component({
   selector: 'app-file-browser',
-  standalone: true,
   providers: [FileBrowserStore],
   imports: [
-    CommonModule,
     FileVersionsComponent,
     FileToolbarComponent,
     BulkBarComponent,

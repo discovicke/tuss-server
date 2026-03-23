@@ -1,5 +1,4 @@
 ﻿import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FileBrowserStore } from '../file-browser.store';
 import {
   ChevronRightIconComponent, PlusIconComponent, UploadIconComponent,
@@ -8,9 +7,7 @@ import {
 
 @Component({
   selector: 'app-file-toolbar',
-  standalone: true,
   imports: [
-    CommonModule,
     ChevronRightIconComponent, PlusIconComponent, UploadIconComponent,
     FolderIconComponent, ResetIconComponent,
   ],

@@ -5,7 +5,6 @@ import { ConfirmDialogComponent } from './shared/confirm-dialog/confirm-dialog.c
 
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [FileBrowserComponent, SidebarComponent, ConfirmDialogComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'

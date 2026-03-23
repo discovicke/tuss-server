@@ -4,7 +4,6 @@ import { CrossIconComponent } from '../icons/icons';
 
 @Component({
   selector: 'app-confirm-dialog',
-  standalone: true,
   imports: [CrossIconComponent],
   templateUrl: './confirm-dialog.component.html',
   styleUrl: './confirm-dialog.component.scss',
@@ -12,4 +11,3 @@ import { CrossIconComponent } from '../icons/icons';
 export class ConfirmDialogComponent {
   confirm = inject(ConfirmService);
 }
-

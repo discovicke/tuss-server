@@ -1,5 +1,5 @@
 ﻿import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { NavigationService } from '../../core/services/navigation.service';
 import { StoredFile } from '../../core/models/file.model';
 import {
@@ -14,9 +14,8 @@ const IMAGE_EXTS  = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif'
 
 @Component({
   selector: 'app-sidebar',
-  standalone: true,
   imports: [
-    CommonModule, HomeIconComponent, FolderIconComponent,
+    NgTemplateOutlet, HomeIconComponent, FolderIconComponent,
     FolderOpenIconComponent, ChevronRightIconComponent, ChevronDownIconComponent,
     FileIconComponent, ImageIconComponent, TrashIconComponent
   ],
