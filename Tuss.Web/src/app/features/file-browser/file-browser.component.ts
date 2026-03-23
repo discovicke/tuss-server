@@ -34,10 +34,11 @@ export class FileBrowserComponent {
   store = inject(FileBrowserStore);
 
   constructor() {
-    // Reload data when path or trash state changes
+    // Reload data when path, trash, or favorites state changes
     effect(() => {
       this.store.nav.currentPath();
       this.store.nav.isTrash();
+      this.store.nav.isFavorites();
       untracked(() => this.store.load());
     });
 
@@ -45,20 +46,29 @@ export class FileBrowserComponent {
     effect(() => {
       const path = this.store.nav.currentPath();
       const isTrash = this.store.nav.isTrash();
+      const isFavorites = this.store.nav.isFavorites();
       untracked(() => {
         const versionsFile = this.store.versionsFor();
         if (!versionsFile) return;
 
-        // Close if we went to trash
-        if (isTrash) { this.store.closeVersions(); return; }
+        if (isTrash || isFavorites) { this.store.closeVersions(); return; }
 
-        // Close if the file is no longer a child of the current folder
         const fileFolder = versionsFile.includes('/')
           ? versionsFile.substring(0, versionsFile.lastIndexOf('/'))
           : '';
         if (fileFolder !== path) {
           this.store.closeVersions();
         }
+      });
+    });
+
+    // Handle pendingFileOpen from sidebar/dashboard/search
+    effect(() => {
+      const pending = this.store.nav.pendingFileOpen();
+      if (!pending) return;
+      untracked(() => {
+        this.store.nav.pendingFileOpen.set(null);
+        this.store.onFileNameClick(pending, new MouseEvent('click'));
       });
     });
   }
