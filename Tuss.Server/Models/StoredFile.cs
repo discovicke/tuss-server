@@ -15,4 +15,6 @@ public class StoredFile
     // Papperskorg-stöd
     public bool IsDeleted { get; set; } = false;
     public string? DeletedAt { get; set; }
+    
+    public bool IsFavorite { get; set; } = false;
 }

@@ -30,6 +30,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(f => f.Extension).HasDefaultValue(string.Empty);
             entity.Property(f => f.CurrentVersion).HasDefaultValue(1);
             entity.Property(f => f.IsDeleted).HasDefaultValue(false);
+            entity.Property(f => f.IsFavorite).HasDefaultValue(false);
         });
 
         modelBuilder.Entity<FileVersion>(entity =>

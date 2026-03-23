@@ -6,6 +6,7 @@
   file: boolean;
   bytes: number;
   extension?: string;
+  isFavorite?: boolean;
   content?: FileMap;
 }
 

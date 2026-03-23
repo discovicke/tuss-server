@@ -18,6 +18,7 @@ public static class FileDtoMapper
         file      = f.IsFile,
         bytes     = f.Bytes,
         extension = f.Extension,
+        isFavorite = f.IsFavorite,
     };
 
     /// <summary>Bygger nästlat träd av mappar med "content"-property.</summary>
