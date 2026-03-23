@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.SignalR;
 using Tuss.Server.Helpers;
+using Tuss.Server.Hubs;
 using Tuss.Server.Services;
 
 namespace Tuss.Server.Endpoints;
@@ -58,30 +60,44 @@ public static class FileEndpoints
         });
 
         // POST /api/files/{*path} – skapa fil (med body) eller mapp (utan body)
-        app.MapPost("/api/files/{*path}", async (string path, FileRepository files, HttpContext context) =>
+        app.MapPost("/api/files/{*path}", async (string path, FileRepository files, HttpContext context, IHubContext<FileHub> hub) =>
         {
             if (!FileDtoMapper.HasBody(context))
             {
                 var created = files.CreateFolder(path);
+                if (created)
+                    await hub.Clients.All.SendAsync("Event", (int)SyncEventType.FolderCreated, path);
                 return created ? Results.Ok() : Results.Conflict();
             }
 
             var (content, mimeType) = await context.Request.ReadFileContentAsync(path);
             var fileCreated = await files.TryCreateAsync(path, content, mimeType);
+            if (fileCreated)
+                await hub.Clients.All.SendAsync("Event", (int)SyncEventType.FileCreated, path);
             return fileCreated ? Results.Ok() : Results.Conflict();
         });
 
         // PUT /api/files/{*path} – skapa/uppdatera fil eller mapp
-        app.MapPut("/api/files/{*path}", async (string path, FileRepository files, HttpContext context) =>
+        app.MapPut("/api/files/{*path}", async (string path, FileRepository files, HttpContext context, IHubContext<FileHub> hub) =>
         {
+            var existedBefore = files.GetByName(path) is not null;
+
             if (!FileDtoMapper.HasBody(context))
             {
                 files.UpsertFolder(path);
+                var folderEvent = existedBefore 
+                    ? SyncEventType.FileUpdated 
+                    : SyncEventType.FolderCreated;
+                await hub.Clients.All.SendAsync("Event", (int)folderEvent, path);
                 return Results.Ok();
             }
 
             var (content, mimeType) = await context.Request.ReadFileContentAsync(path);
             await files.UpsertAsync(path, content, mimeType);
+            var fileEvent = existedBefore 
+                ? SyncEventType.FileUpdated 
+                : SyncEventType.FileCreated;
+            await hub.Clients.All.SendAsync("Event", (int)fileEvent, path);
             return Results.Ok();
         });
 
@@ -95,9 +111,14 @@ public static class FileEndpoints
         });
 
         // DELETE /api/files/{*path} – soft delete (papperskorg)
-        app.MapDelete("/api/files/{*path}", (string path, FileRepository files) =>
+        app.MapDelete("/api/files/{*path}", async (string path, FileRepository files, IHubContext<FileHub> hub) =>
         {
+            var entry = files.GetByName(path);
             files.DeleteEntry(path);
+            var eventType = entry is { IsFile: true } 
+                ? SyncEventType.FileDeleted 
+                : SyncEventType.FolderDeleted;
+            await hub.Clients.All.SendAsync("Event", (int)eventType, path);
             return Results.Ok();
         });
 
@@ -132,11 +153,21 @@ public static class FileEndpoints
         });
 
         // PATCH /api/files/{*path} – flytta fil/mapp
-        app.MapMethods("/api/files/{*path}", ["PATCH"], (string path, string newPath, FileRepository files) =>
+        app.MapMethods("/api/files/{*path}", ["PATCH"], async (string path, string newPath, FileRepository files, IHubContext<FileHub> hub) =>
         {
             path    = Uri.UnescapeDataString(path);
             newPath = Uri.UnescapeDataString(newPath);
+            var entry = files.GetByName(path);
             files.MoveEntry(path, newPath);
+
+            var deleteType = entry is { IsFile: true } 
+                ? SyncEventType.FileDeleted 
+                : SyncEventType.FolderDeleted;
+            var createType = entry is { IsFile: true } 
+                ? SyncEventType.FileCreated 
+                : SyncEventType.FolderCreated;
+            await hub.Clients.All.SendAsync("Event", (int)deleteType, path);
+            await hub.Clients.All.SendAsync("Event", (int)createType, newPath);
             return Results.Ok();
         });
     }
