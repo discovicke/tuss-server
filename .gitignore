@@ -134,4 +134,4 @@ Tuss.Server/*.db
 Tuss.Server/*.db-wal
 Tuss.Server/*.db-shm
 Tuss.Server/storage/
-Tuss.Server/wwwroot/
+Tuss.Server/wwwroot/*
