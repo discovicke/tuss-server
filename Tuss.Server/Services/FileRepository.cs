@@ -140,6 +140,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions, DiffSer
         {
             entry.IsDeleted = true;
             entry.DeletedAt = now;
+            entry.IsFavorite = false;
         }
         db.SaveChanges();
     }
@@ -345,6 +346,16 @@ public class FileRepository(AppDbContext db, VersionRepository versions, DiffSer
                 : $"{targetFolder}/{shortName}";
             MoveEntry(name, newName);
         }
+    }
+
+    public bool ToggleFavorite(string name)
+    {
+        var entry = db.Files.FirstOrDefault(f => f.Name == name && !f.IsDeleted);
+        if (entry is null) 
+            return false;
+        entry.IsFavorite = !entry.IsFavorite;
+        db.SaveChanges();
+        return true;
     }
 
     private static string Now() => DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss");

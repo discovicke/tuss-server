@@ -101,6 +101,15 @@ public static class FileEndpoints
             return Results.Ok();
         });
 
+        // POST /api/favorite/{*path} – toggla favorit
+        app.MapPost("/api/favorite/{*path}", (string path, FileRepository files) =>
+        {
+            var toggled = files.ToggleFavorite(path);
+            return toggled 
+                ? Results.Ok() 
+                : Results.NotFound();
+        });
+
         // HEAD /api/files/{*path}
         app.MapMethods("/api/files/{*path}", ["HEAD"], (string path, FileRepository files, HttpContext context) =>
         {

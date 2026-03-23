@@ -43,6 +43,10 @@ export class ApiService {
     return this.http.delete<void>(`${this.base}/files/${encodePath(name)}`);
   }
 
+  toggleFavorite(name: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/favorite/${encodePath(name)}`, null);
+  }
+
   downloadFile(name: string): Observable<Blob> {
     return this.http.get(`${this.base}/files/${encodePath(name)}`, {
       responseType: 'blob',
