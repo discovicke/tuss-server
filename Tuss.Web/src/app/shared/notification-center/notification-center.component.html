@@ -1,0 +1,54 @@
+﻿<div class="nc-container">
+  <button class="nc-bell btn btn-ghost btn-icon btn-sm" (click)="toggle()" aria-label="Notiser">
+    <icon-bell [size]="17" />
+    @if (unreadCount() > 0) {
+      <span class="nc-badge">{{ unreadCount() > 9 ? '9+' : unreadCount() }}</span>
+    }
+  </button>
+
+  @if (open()) {
+    <div class="nc-panel card">
+      <div class="nc-header">
+        <span class="nc-title">Händelser</span>
+        @if (toastService.notifications().length > 0) {
+          <button class="btn btn-ghost btn-sm" (click)="toastService.clearNotifications()">
+            <icon-trash [size]="13" /> Rensa
+          </button>
+        }
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="nc-tabs">
+        @for (tab of tabs; track tab.value) {
+          <button class="nc-tab" [class.nc-tab--active]="filter() === tab.value" (click)="filter.set(tab.value)">
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+
+      <!-- Notification list -->
+      <div class="nc-list">
+        @if (filtered().length === 0) {
+          <p class="nc-empty">Inga händelser.</p>
+        } @else {
+          @for (n of filtered(); track n.id) {
+            <div class="nc-item" [class]="'nc-item--' + n.type">
+                  <span class="nc-item-icon">
+                    @switch (n.type) {
+                      @case ('success') { <icon-check-circle [size]="14" /> }
+                      @case ('error')   { <icon-cross-circle [size]="14" /> }
+                      @default           { <icon-info-circle [size]="14" /> }
+                    }
+                  </span>
+              <div class="nc-item-body">
+                <span class="nc-item-msg">{{ n.message }}</span>
+                <span class="nc-item-time">{{ formatTime(n.timestamp) }}</span>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    </div>
+    <div class="nc-backdrop" (click)="close()"></div>
+  }
+</div>
