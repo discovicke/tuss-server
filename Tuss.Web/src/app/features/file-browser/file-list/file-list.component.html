@@ -19,7 +19,7 @@
         <span class="file-name">Namn</span>
         <span class="file-meta file-meta-size">Storlek</span>
         <span class="file-meta file-meta-date">Ändrad</span>
-        <span class="file-actions"></span>
+        <span class="file-actions-col"></span>
       </div>
 
       @if (store.isCreatingFolder()) {
@@ -77,27 +77,45 @@
 
           <span class="file-meta file-meta-date">{{ entry.changed }}</span>
 
-          <span class="file-actions" (click)="$event.stopPropagation()">
-                @if (entry.file) {
-                  <button class="btn btn-ghost btn-icon btn-sm" (click)="store.showVersions(entry)" title="Versioner">
-                    <icon-clock [size]="15" />
+          <span class="file-actions-col" (click)="$event.stopPropagation()">
+                <div class="row-menu-container">
+                  <button class="btn btn-ghost btn-icon btn-sm"
+                          (click)="toggleMenu(entry.name, $event)"
+                          title="Alternativ">
+                    <icon-dots-horizontal [size]="15" />
                   </button>
-                  <a class="btn btn-ghost btn-icon btn-sm" [href]="store.downloadUrl(entry.name)" [attr.download]="store.nav.shortName(entry.name)" title="Ladda ned">
-                    <icon-download [size]="15" />
-                  </a>
-                  <button class="btn btn-ghost btn-icon btn-sm action-danger" (click)="store.deleteFile(entry.name)" title="Ta bort">
-                    <icon-trash [size]="15" />
-                  </button>
-                } @else {
-                  <span class="action-spacer"></span>
-                  <span class="action-spacer"></span>
-                  <button class="btn btn-ghost btn-icon btn-sm" (click)="store.cutEntry(entry)" title="Klipp ut mapp">
-                    <icon-scissors [size]="15" />
-                  </button>
-                  <button class="btn btn-ghost btn-icon btn-sm action-danger" (click)="store.deleteFolder(entry.name)" title="Ta bort mapp">
-                    <icon-trash [size]="15" />
-                  </button>
-                }
+
+                  @if (menuOpenFor() === entry.name) {
+                    <div class="row-menu">
+                      @if (entry.file) {
+                        <button class="row-menu-item" (click)="store.showVersions(entry); closeMenu()">
+                          <icon-clock [size]="15" /> <span>Versioner</span>
+                        </button>
+                        <a class="row-menu-item" [href]="store.downloadUrl(entry.name)"
+                           [attr.download]="store.nav.shortName(entry.name)"
+                           (click)="closeMenu()">
+                          <icon-download [size]="15" /> <span>Ladda ned</span>
+                        </a>
+                        <button class="row-menu-item" (click)="store.cutEntry(entry); closeMenu()">
+                          <icon-scissors [size]="15" /> <span>Klipp ut</span>
+                        </button>
+                        <div class="row-menu-divider"></div>
+                        <button class="row-menu-item row-menu-danger" (click)="store.deleteFile(entry.name); closeMenu()">
+                          <icon-trash [size]="15" /> <span>Ta bort</span>
+                        </button>
+                      } @else {
+                        <button class="row-menu-item" (click)="store.cutEntry(entry); closeMenu()">
+                          <icon-scissors [size]="15" /> <span>Klipp ut</span>
+                        </button>
+                        <div class="row-menu-divider"></div>
+                        <button class="row-menu-item row-menu-danger" (click)="store.deleteFolder(entry.name); closeMenu()">
+                          <icon-trash [size]="15" /> <span>Ta bort</span>
+                        </button>
+                      }
+                    </div>
+                    <div class="menu-backdrop" (click)="closeMenu()"></div>
+                  }
+                </div>
               </span>
         </div>
       }
