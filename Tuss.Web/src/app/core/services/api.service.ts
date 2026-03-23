@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@angular/core';
+﻿import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { FileMap, FileVersion, DeletedFile } from '../models/file.model';
@@ -15,8 +15,7 @@ function encodePath(path: string): string {
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private base = '/api';
-
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
 
   // ── Filer ────────────────────────────────────────────────────────────────
 
