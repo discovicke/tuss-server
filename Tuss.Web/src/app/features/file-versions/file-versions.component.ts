@@ -1,5 +1,5 @@
-﻿import { Component, inject, input, output, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+﻿import { Component, inject, input, output, signal, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FileVersion } from '../../core/models/file.model';
 import { ApiService } from '../../core/services/api.service';
 import { FileSizePipe } from '../../shared/pipes/file-size.pipe';
@@ -10,9 +10,8 @@ import {
 
 @Component({
   selector: 'app-file-versions',
-  standalone: true,
   imports: [
-    CommonModule, FileSizePipe,
+    FileSizePipe,
     DotFilledIconComponent, CircleIconComponent, CrossIconComponent,
     DownloadIconComponent, ResetIconComponent, EyeIconComponent,
   ],
@@ -20,6 +19,7 @@ import {
 })
 export class FileVersionsComponent {
   private api = inject(ApiService);
+  private destroyRef = inject(DestroyRef);
 
   fileName = input.required<string>();
   fileId = input<number | null>(null);
@@ -44,7 +44,9 @@ export class FileVersionsComponent {
     this.restoring.set(true);
     this.message.set('');
 
-    this.api.restoreVersion(this.fileName(), version).subscribe({
+    this.api.restoreVersion(this.fileName(), version).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: () => {
         this.success.set(true);
         this.message.set(`Återställd till v${version}`);

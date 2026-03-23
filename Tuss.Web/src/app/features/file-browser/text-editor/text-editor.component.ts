@@ -1,8 +1,8 @@
 ﻿import {
   Component, inject, signal, effect, untracked, ElementRef, viewChild,
-  input, output, OnDestroy,
+  input, output, OnDestroy, DestroyRef,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CrossIconComponent, DownloadIconComponent } from '../../../shared/icons/icons';
 import { ApiService } from '../../../core/services/api.service';
 import { languageFromExtension } from '../../../shared/codemirror/language-map';
@@ -15,13 +15,13 @@ import { tussTheme, tussHighlightStyle } from '../../../shared/codemirror/tuss-t
 
 @Component({
   selector: 'app-text-editor',
-  standalone: true,
-  imports: [CommonModule, CrossIconComponent, DownloadIconComponent],
+  imports: [CrossIconComponent, DownloadIconComponent],
   templateUrl: './text-editor.component.html',
   styleUrl: './text-editor.component.scss',
 })
 export class TextEditorComponent implements OnDestroy {
   private api = inject(ApiService);
+  private destroyRef = inject(DestroyRef);
 
   /** Filnamn (fullständig sökväg) */
   fileName = input.required<string>();
@@ -69,7 +69,9 @@ export class TextEditorComponent implements OnDestroy {
 
   private loadFile(name: string) {
     this.loading.set(true);
-    this.api.downloadFile(name).subscribe({
+    this.api.downloadFile(name).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: (blob) => {
         blob.text().then(text => {
           this.originalContent = text;
@@ -136,7 +138,9 @@ export class TextEditorComponent implements OnDestroy {
     const blob = new Blob([text], { type: 'text/plain' });
 
     this.saving.set(true);
-    this.api.replaceFile(this.fileName(), blob).subscribe({
+    this.api.replaceFile(this.fileName(), blob).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
       next: () => {
         this.originalContent = text;
         this.dirty.set(false);
@@ -158,5 +162,3 @@ export class TextEditorComponent implements OnDestroy {
     this.closed.emit();
   }
 }
-
-

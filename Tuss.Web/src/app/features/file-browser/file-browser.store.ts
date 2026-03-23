@@ -1,4 +1,5 @@
-﻿import { Injectable, inject, signal } from '@angular/core';
+﻿import { Injectable, inject, signal, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../core/services/api.service';
 import { NavigationService } from '../../core/services/navigation.service';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm.service';
@@ -27,6 +28,7 @@ export type IconType = 'image'|'video'|'code'|'text'|'archive'|'file';
 export class FileBrowserStore {
   private api = inject(ApiService);
   private confirmService = inject(ConfirmService);
+  private destroyRef = inject(DestroyRef);
   nav = inject(NavigationService);
 
   // ── State ────────────────────────────────────────────────────────────────
@@ -66,7 +68,7 @@ export class FileBrowserStore {
     this.loading.set(true);
 
     if (this.nav.isTrash()) {
-      this.api.getTrash().subscribe({
+      this.api.getTrash().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: (items) => {
           this.trashEntries.set(items);
           this.loading.set(false);
@@ -76,7 +78,7 @@ export class FileBrowserStore {
       return;
     }
 
-    this.api.getFiles().subscribe({
+    this.api.getFiles().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (map) => {
         const flat: StoredFile[] = [];
         this.flattenEntries(map, '', flat);
@@ -144,7 +146,7 @@ export class FileBrowserStore {
     if (!ok) return;
 
     this.loading.set(true);
-    this.api.bulkDelete(paths).subscribe({
+    this.api.bulkDelete(paths).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.setAction(`${paths.length} objekt borttagna`, true);
         this.load();
@@ -177,7 +179,7 @@ export class FileBrowserStore {
     this.loading.set(true);
 
     if (cb.mode === 'cut') {
-      this.api.bulkMove(cb.paths, target).subscribe({
+      this.api.bulkMove(cb.paths, target).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => {
           this.setAction(`${cb.paths.length} objekt klistrades in`, true);
           this.clipboard.set({ paths: [], mode: null });
@@ -196,7 +198,7 @@ export class FileBrowserStore {
     if (!paths.length) return;
 
     this.loading.set(true);
-    this.api.bulkMove(paths, targetPath).subscribe({
+    this.api.bulkMove(paths, targetPath).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.setAction(`${paths.length} objekt flyttades till ${targetPath || 'Roten'}`, true);
         this.selectedPaths.update(s => { s.clear(); return s; });
@@ -319,7 +321,7 @@ export class FileBrowserStore {
       const shortName = sourcePath.split('/').pop()!;
       const newPath = targetPath ? `${targetPath}/${shortName}` : shortName;
 
-      this.api.moveEntry(sourcePath, newPath).subscribe({
+      this.api.moveEntry(sourcePath, newPath).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => this.load(),
         error: (err) => this.setAction(`Fel: ${err.status}`, false),
       });
@@ -338,7 +340,7 @@ export class FileBrowserStore {
       this.uploadConflict.set({ existing, newFile: file, targetPath });
     } else {
       this.loading.set(true);
-      this.api.bulkUpload(targetPath, Array.from(files)).subscribe({
+      this.api.bulkUpload(targetPath, Array.from(files)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => {
           this.setAction(`${files.length} filer uppladdade`, true);
           this.load();
@@ -377,7 +379,7 @@ export class FileBrowserStore {
       const shortName = sourcePath.split('/').pop()!;
       const newPath = `${targetEntry.name}/${shortName}`;
 
-      this.api.moveEntry(sourcePath, newPath).subscribe({
+      this.api.moveEntry(sourcePath, newPath).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => this.load(),
         error: (err) => this.setAction(`Fel: ${err.status}`, false),
       });
@@ -393,7 +395,7 @@ export class FileBrowserStore {
         this.uploadConflict.set({ existing, newFile: file, targetPath: targetEntry.name });
       } else {
         this.loading.set(true);
-        this.api.bulkUpload(targetEntry.name, Array.from(files)).subscribe({
+        this.api.bulkUpload(targetEntry.name, Array.from(files)).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: () => {
             this.setAction(`${files.length} filer uppladdade till ${targetEntry.name}`, true);
             this.load();
@@ -410,7 +412,7 @@ export class FileBrowserStore {
   // ── Trash Actions ────────────────────────────────────────────────────────
   restoreFromTrash(item: DeletedFile) {
     this.loading.set(true);
-    this.api.restoreTrash(item.id).subscribe({
+    this.api.restoreTrash(item.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.setAction(`"${this.nav.shortName(item.name)}" återställd`, true);
         this.load();
@@ -431,7 +433,7 @@ export class FileBrowserStore {
     });
     if (!ok) return;
     this.loading.set(true);
-    this.api.hardDeleteTrash(item.id).subscribe({
+    this.api.hardDeleteTrash(item.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.setAction(`"${this.nav.shortName(item.name)}" permanent raderad`, true);
         this.load();
@@ -448,7 +450,7 @@ export class FileBrowserStore {
     this.versionsFor.set(entry.name);
     this.versionsId.set(entry.id);
     this.currentVersions.set([]);
-    this.api.getVersionsById(entry.id).subscribe({ next: (v) => this.currentVersions.set(v) });
+    this.api.getVersionsById(entry.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (v) => this.currentVersions.set(v) });
   }
 
   closeVersions() {
@@ -460,7 +462,7 @@ export class FileBrowserStore {
   onRestored() {
     this.load();
     if (this.versionsId()) {
-      this.api.getVersionsById(this.versionsId()!).subscribe({ next: (v) => this.currentVersions.set(v) });
+      this.api.getVersionsById(this.versionsId()!).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({ next: (v) => this.currentVersions.set(v) });
     }
   }
 
@@ -479,7 +481,7 @@ export class FileBrowserStore {
 
     if (action === 'replace') {
       newFile.arrayBuffer().then(buffer => {
-        this.api.replaceFile(existing.name, new Blob([buffer])).subscribe({
+        this.api.replaceFile(existing.name, new Blob([buffer])).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: () => {
             this.setAction(`"${newFile.name}" ersatt med ny version`, true);
             this.uploadConflict.set(null);
@@ -499,7 +501,7 @@ export class FileBrowserStore {
       newFile.arrayBuffer().then(buffer => {
         const renamedBlob = new Blob([buffer]);
         const prefix = targetPath ? targetPath + '/' : '';
-        this.api.uploadFile(prefix + newName, renamedBlob).subscribe({
+        this.api.uploadFile(prefix + newName, renamedBlob).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
           next: () => {
             this.setAction(`"${newName}" uppladdad`, true);
             this.uploadConflict.set(null);
@@ -541,7 +543,7 @@ export class FileBrowserStore {
     const fullPath = prefix + name;
 
     this.loading.set(true);
-    this.api.createFolder(fullPath).subscribe({
+    this.api.createFolder(fullPath).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.isCreatingFolder.set(false);
         this.newFolderName.set('');
@@ -574,7 +576,7 @@ export class FileBrowserStore {
       this.uploadConflict.set({ existing, newFile: file, targetPath });
     } else {
       this.loading.set(true);
-      this.api.bulkUpload(targetPath, fileList).subscribe({
+      this.api.bulkUpload(targetPath, fileList).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
         next: () => {
           this.setAction(`${fileList.length} filer uppladdade`, true);
           this.load();
@@ -596,7 +598,7 @@ export class FileBrowserStore {
       danger: true,
     });
     if (!ok) return;
-    this.api.deleteFile(name).subscribe({
+    this.api.deleteFile(name).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.setAction(`"${this.nav.shortName(name)}" borttagen`, true);
         if (this.versionsFor() === name) this.closeVersions();
@@ -614,7 +616,7 @@ export class FileBrowserStore {
       danger: true,
     });
     if (!ok) return;
-    this.api.deleteFolder(name).subscribe({
+    this.api.deleteFolder(name).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.setAction(`Mappen "${this.nav.shortName(name)}" borttagen`, true);
         if (this.nav.currentPath() === name || this.nav.currentPath().startsWith(name + '/')) {
