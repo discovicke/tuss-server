@@ -97,6 +97,7 @@ export class FileBrowserStore {
         id: meta.id,
         name: fullName, created: meta.created, changed: meta.changed,
         file: meta.file, bytes: meta.bytes, extension: meta.extension,
+        isFavorite: meta.isFavorite ?? false,
       });
       if (!meta.file && meta.content) {
         this.flattenEntries(meta.content, fullName, out);
@@ -241,6 +242,21 @@ export class FileBrowserStore {
 
   downloadUrl(name: string): string {
     return `/api/files/${name.split('/').map(encodeURIComponent).join('/')}`;
+  }
+
+  // ── Favoriter ────────────────────────────────────────────────────────────
+  toggleFavorite(entry: StoredFile) {
+    this.api.toggleFavorite(entry.name).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        const wasFav = entry.isFavorite;
+        this.toast.show(
+          wasFav ? `"${this.nav.shortName(entry.name)}" borttagen från favoriter` : `"${this.nav.shortName(entry.name)}" tillagd som favorit`,
+          'success'
+        );
+        this.load();
+      },
+      error: (e) => this.toast.show(`Fel: ${e.status}`, 'error'),
+    });
   }
 
   // ── Preview ──────────────────────────────────────────────────────────────

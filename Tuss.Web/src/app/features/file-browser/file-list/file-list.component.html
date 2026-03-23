@@ -77,6 +77,19 @@
 
           <span class="file-meta file-meta-date">{{ entry.changed }}</span>
 
+          <!-- Favorite star -->
+          <span class="file-fav" (click)="$event.stopPropagation()">
+                @if (entry.file) {
+                  <button class="btn btn-ghost btn-icon btn-sm btn-fav" [class.btn-fav--active]="entry.isFavorite" (click)="store.toggleFavorite(entry)" title="Favoritmarkera">
+                    @if (entry.isFavorite) {
+                      <icon-star-filled [size]="14" />
+                    } @else {
+                      <icon-star [size]="14" />
+                    }
+                  </button>
+                }
+              </span>
+
           <span class="file-actions-col" (click)="$event.stopPropagation()">
                 <div class="row-menu-container">
                   <button class="btn btn-ghost btn-icon btn-sm"
