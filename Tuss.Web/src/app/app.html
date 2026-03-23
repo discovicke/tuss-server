@@ -1,13 +1,14 @@
 <div class="shell">
 
   <header class="topbar">
-    <a class="topbar-brand font-serif" href="/">
+    <a class="topbar-brand font-serif" href="/" (click)="$event.preventDefault(); nav.navigateToDashboard()">
       <picture>
         <source srcset="tusslogosqr_trans(dark).png" media="(prefers-color-scheme: dark)" />
         <img src="tusslogosqr_trans.png" alt="Tuss logo" class="topbar-logo" />
       </picture>
       Tuss
     </a>
+    <app-search />
     <div class="topbar-spacer"></div>
     <app-notification-center />
   </header>
@@ -20,8 +21,11 @@
 
     <main class="main-content">
 
-      <!-- Fillistan -->
-      <app-file-browser #browser />
+      @if (nav.isDashboard()) {
+        <app-dashboard />
+      } @else {
+        <app-file-browser #browser />
+      }
 
     </main>
 
@@ -31,4 +35,3 @@
 
 <app-confirm-dialog />
 <app-toast-container />
-
