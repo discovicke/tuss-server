@@ -24,7 +24,7 @@ public static class FileEndpoints
             {
                 if (f.Name.Contains('/')) continue;
                 result[f.Name] = f.IsFile
-                    ? FileDtoMapper.ToDto(f)
+                    ? FileDtoMapper.ToFileDto(f)
                     : FileDtoMapper.ToFolderDto(f, files);
             }
 
@@ -62,7 +62,7 @@ public static class FileEndpoints
             {
                 var shortName = child.Name[prefix.Length..];
                 result[shortName] = child.IsFile
-                    ? FileDtoMapper.ToDto(child)
+                    ? FileDtoMapper.ToFileDto(child)
                     : FileDtoMapper.ToFolderDto(child, files);
             }
 

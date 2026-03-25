@@ -10,7 +10,7 @@ namespace Tuss.Server.Helpers;
 public static class FileDtoMapper
 {
     /// <summary>Bygger svarsobjektet för en fil.</summary>
-    public static object ToDto(StoredFile f) => new
+    public static object ToFileDto(StoredFile f) => new
     {
         id        = f.Id,
         created   = f.Created,
@@ -32,7 +32,7 @@ public static class FileDtoMapper
         {
             var shortName = child.Name[prefix.Length..];
             content[shortName] = child.IsFile
-                ? ToDto(child)
+                ? ToFileDto(child)
                 : ToFolderDto(child, files);
         }
 
