@@ -1,4 +1,4 @@
-﻿﻿
+﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -22,6 +22,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tuss.Web", "Tuss.Web", "{A1
 		Tuss.Web\src\app\app.routes.ts = Tuss.Web\src\app\app.routes.ts
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Client", "Client\Client.csproj", "{F20A1FA2-73FA-487B-B48D-282DB98712B9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -44,6 +46,18 @@ Global
 		{DEEF9BFF-4121-4614-B924-A063540AB50B}.Release|x64.Build.0 = Release|Any CPU
 		{DEEF9BFF-4121-4614-B924-A063540AB50B}.Release|x86.ActiveCfg = Release|Any CPU
 		{DEEF9BFF-4121-4614-B924-A063540AB50B}.Release|x86.Build.0 = Release|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Debug|x64.Build.0 = Debug|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Debug|x86.Build.0 = Debug|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Release|x64.ActiveCfg = Release|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Release|x64.Build.0 = Release|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Release|x86.ActiveCfg = Release|Any CPU
+		{F20A1FA2-73FA-487B-B48D-282DB98712B9}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
