@@ -56,7 +56,7 @@ public static class FileSync
                 var fullPath = Path.Combine(cwd, relativePath);
                 var content = await File.ReadAllBytesAsync(fullPath);
                 var encoded = Uri.EscapeDataString(relativePath).Replace("%2F", "/");
-                var response = await http.PutAsJsonAsync($"/api/files/{encoded}", new { Content = content });
+                var response = await http.PutAsync($"/api/files/{encoded}", new ByteArrayContent(content));
 
                 if (!response.IsSuccessStatusCode)
                 {
