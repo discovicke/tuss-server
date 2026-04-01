@@ -6,15 +6,30 @@ public static class FileSync
 {
     public static async Task<int> PullAsync(HttpClient http, string cwd)
     {
-        var files = await FetchServerFilesAsync(http);
-        if (files is null)
-            return 1;
+        var serverFiles = await FetchServerFilesAsync(http);
+        if (serverFiles is null) return 1;
 
-        foreach (var file in files)
+        foreach (var name in serverFiles.Keys)
         {
-            var path = Path.Combine(cwd, file.Name);
-            await File.WriteAllTextAsync(path, file.Content);
-            Console.WriteLine($"Hämtad: {file.Name}");
+            try
+            {
+                var response = await http.GetAsync($"/api/files/{name}");
+                if (!response.IsSuccessStatusCode)
+                {
+                    Console.WriteLine($"Kunde inte ladda ner: {name}");
+                    return 1;
+                }
+
+                var content = await response.Content.ReadAsStringAsync();
+                var path = Path.Combine(cwd, name);
+                await File.WriteAllTextAsync(path, content);
+                Console.WriteLine($"Hämtad: {name}");
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Fel vid nedladdning av {name}: {ex.Message}");
+                return 1;
+            }
         }
 
         return 0;
@@ -23,7 +38,7 @@ public static class FileSync
     public static async Task<int> PushAsync(HttpClient http, string cwd)
     {
         var localFiles = Directory.GetFiles(cwd)
-            .Select(f => Path.GetFileName(f)!)
+            .Select(f => Path.GetFileName(f))
             .ToList();
 
         foreach (var name in localFiles)
@@ -57,9 +72,7 @@ public static class FileSync
         if (serverFiles is null)
             return 1;
 
-        var toDelete = serverFiles
-            .Select(f => f.Name)
-            .Except(localFiles);
+        var toDelete = serverFiles.Keys.Except(localFiles);
 
         foreach (var name in toDelete)
         {
@@ -78,17 +91,23 @@ public static class FileSync
         return 0;
     }
 
-    private static async Task<List<FileDto>?> FetchServerFilesAsync(HttpClient http)
+    private static async Task<Dictionary<string, ServerFileEntry>?> FetchServerFilesAsync(HttpClient http)
     {
         try
         {
             var response = await http.GetAsync("/api/files");
+            if (!response.IsSuccessStatusCode)
+            {
+                Console.WriteLine($"Server svarade med fel: {response.StatusCode}");
+                return null;
+            }
 
-            if (response.IsSuccessStatusCode) 
-                return await response.Content.ReadFromJsonAsync<List<FileDto>>();
-            
-            Console.WriteLine($"Server svarade med fel: {response.StatusCode}");
-            return null;
+            var all = await response.Content
+                .ReadFromJsonAsync<Dictionary<string, ServerFileEntry>>();
+
+            return all?
+                .Where(kvp => kvp.Value.File)
+                .ToDictionary(kvp => kvp.Key, kvp => kvp.Value);
 
         }
         catch (HttpRequestException ex)
