@@ -7,7 +7,7 @@ public static class FileSync
     public static async Task<int> PullAsync(HttpClient http, string cwd)
     {
         var files = await FetchServerFilesAsync(http);
-        if (files is null) 
+        if (files is null)
             return 1;
 
         foreach (var file in files)
@@ -23,25 +23,38 @@ public static class FileSync
     public static async Task<int> PushAsync(HttpClient http, string cwd)
     {
         var localFiles = Directory.GetFiles(cwd)
-            .Select(Path.GetFileName)
+            .Select(f => Path.GetFileName(f)!)
             .ToList();
 
         foreach (var name in localFiles)
         {
-            var content = await File.ReadAllTextAsync(Path.Combine(cwd, name));
-            var response = await http.PutAsJsonAsync($"/api/files/{name}", new { Content = content });
-
-            if (!response.IsSuccessStatusCode)
+            try
             {
-                Console.WriteLine($"Misslyckades att ladda upp: {name}");
+                var content = await File.ReadAllTextAsync(Path.Combine(cwd, name));
+                var response = await http.PutAsJsonAsync($"/api/files/{name}", new { Content = content });
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    Console.WriteLine($"Misslyckades att ladda upp: {name}");
+                    return 1;
+                }
+
+                Console.WriteLine($"Uppladdad: {name}");
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Uppladdning av {name} misslyckades: {ex.Message}");
                 return 1;
             }
-
-            Console.WriteLine($"Uppladdad: {name}");
+            catch (TaskCanceledException)
+            {
+                Console.WriteLine($"Uppladdning av {name} tog för lång tid (timeout).");
+                return 1;
+            }
         }
 
         var serverFiles = await FetchServerFilesAsync(http);
-        if (serverFiles is null) 
+        if (serverFiles is null)
             return 1;
 
         var toDelete = serverFiles
@@ -50,8 +63,16 @@ public static class FileSync
 
         foreach (var name in toDelete)
         {
-            await http.DeleteAsync($"/api/files/{name}");
-            Console.WriteLine($"Borttagen på server: {name}");
+            try
+            {
+                await http.DeleteAsync($"/api/files/{name}");
+                Console.WriteLine($"Borttagen på server: {name}");
+            }
+            catch (HttpRequestException ex)
+            {
+                Console.WriteLine($"Borttagning av {name} misslyckades: {ex.Message}");
+                return 1;
+            }
         }
 
         return 0;
@@ -59,12 +80,26 @@ public static class FileSync
 
     private static async Task<List<FileDto>?> FetchServerFilesAsync(HttpClient http)
     {
-        var response = await http.GetAsync("/api/files");
+        try
+        {
+            var response = await http.GetAsync("/api/files");
 
-        if (response.IsSuccessStatusCode) 
-            return await response.Content.ReadFromJsonAsync<List<FileDto>>();
-        Console.WriteLine($"Kunde inte nå servern: {response.StatusCode}");
-        return null;
+            if (response.IsSuccessStatusCode) 
+                return await response.Content.ReadFromJsonAsync<List<FileDto>>();
+            
+            Console.WriteLine($"Server svarade med fel: {response.StatusCode}");
+            return null;
 
+        }
+        catch (HttpRequestException ex)
+        {
+            Console.WriteLine($"Kunde inte nå servern: {ex.Message}");
+            return null;
+        }
+        catch (TaskCanceledException)
+        {
+            Console.WriteLine("Anslutningen tog för lång tid (timeout).");
+            return null;
+        }
     }
 }
