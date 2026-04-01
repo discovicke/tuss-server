@@ -6,15 +6,29 @@ if (args.Length < 2)
     return 1;
 }
 
-var command = args[0];
-var serverIp = args[1];
-var baseUrl = $"http://{serverIp}:5000";
 var cwd = Directory.GetCurrentDirectory();
+var command = args[0];
+var raw = args[1];
+
+if (!raw.StartsWith("http://") && !raw.StartsWith("https://"))
+{
+    var isLocal = raw.StartsWith("localhost") || raw.StartsWith("127.0.0.1");
+    raw = isLocal 
+        ? $"http://{raw}" 
+        : $"https://{raw}";
+}
+
+if (!Uri.TryCreate(raw, UriKind.Absolute, out var baseUri))
+{
+    Console.WriteLine($"Ogiltig server-adress: {raw}");
+    return 1;
+}
 
 using var http = new HttpClient
 {
-    BaseAddress = new Uri(baseUrl)
+    BaseAddress = baseUri
 };
+
 
 return command switch
 {
