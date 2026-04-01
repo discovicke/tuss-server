@@ -138,7 +138,9 @@ public static class FileSync
     {
         foreach (var (name, entry) in entries)
         {
-            var path = string.IsNullOrEmpty(prefix) ? name : $"{prefix}/{name}";
+            var path = string.IsNullOrEmpty(prefix) 
+                ? name 
+                : $"{prefix}/{name}";
 
             if (entry.IsFile)
                 result.Add(path);
