@@ -1,10 +1,11 @@
 ﻿import { Component, inject } from '@angular/core';
 import { FileBrowserStore } from '../file-browser.store';
-import { FolderIconComponent, TrashIconComponent } from '../../../shared/icons/icons';
+import { NgIconComponent } from '@ng-icons/core';
+import { FolderIconComponent } from '../../../shared/icons/icons';
 
 @Component({
   selector: 'app-bulk-bar',
-  imports: [FolderIconComponent, TrashIconComponent],
+  imports: [NgIconComponent, FolderIconComponent],
   templateUrl: './bulk-bar.component.html',
   styleUrl: './bulk-bar.component.scss',
 })
