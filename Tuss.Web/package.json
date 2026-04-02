@@ -42,6 +42,8 @@
     "@codemirror/state": "^6.6.0",
     "@codemirror/theme-one-dark": "^6.1.3",
     "@codemirror/view": "^6.40.0",
+    "@ng-icons/core": "^33.2.0",
+    "@ng-icons/radix-icons": "^33.2.0",
     "codemirror": "^6.0.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
