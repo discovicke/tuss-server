@@ -46,17 +46,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
 
         return list;
     }
-
-    public List<StoredFile> GetAllInFolder(string folderName)
-    {
-        var prefix = folderName + "/";
-        return db.Files
-            .AsNoTracking()
-            .Where(f => !f.IsDeleted && f.Name.StartsWith(prefix))
-            .OrderBy(f => f.IsFile)
-            .ThenBy(f => f.Name)
-            .ToList();
-    }
+    
 
     public StoredFile? GetByName(string name)
     {
@@ -159,7 +149,8 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
     public void HardDeleteEntry(long id)
     {
         var entry = db.Files.FirstOrDefault(f => f.Id == id);
-        if (entry is null) return;
+        if (entry is null) 
+            return;
 
         var prefix = entry.Name + "/";
         // Vi tar bort även undermappar om det var en mapp
@@ -176,7 +167,8 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
     public void RestoreEntry(long id)
     {
         var entry = db.Files.FirstOrDefault(f => f.Id == id && f.IsDeleted);
-        if (entry is null) return;
+        if (entry is null) 
+            return;
 
         // Kolla namnkollision bland aktiva filer
         var originalName = entry.Name;
@@ -276,7 +268,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
                 var diff = DiffService.CreateDiff(oldText, newText);
                 var diffBytes = Encoding.UTF8.GetBytes(diff);
                 
-                // Vi sparar diffen i databasen för att spara plats
+                // Vi sparar diffen i databasen
                 versions.InsertVersion(existing.Id, name, nextVersion, diffBytes, mimeType, now, bytes, true);
             }
             else
@@ -300,10 +292,12 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
 
     public void MoveEntry(string oldName, string newName)
     {
-        if (oldName == newName) return;
+        if (oldName == newName) 
+            return;
 
         var entry = db.Files.FirstOrDefault(f => f.Name == oldName && !f.IsDeleted);
-        if (entry is null) return;
+        if (entry is null) 
+            return;
 
         var now = Now();
         EnsureParentFolders(newName, now);
@@ -317,7 +311,9 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
                 var fileRows = db.Files.Where(f => !f.IsDeleted && (f.Name == oldName || f.Name.StartsWith(oldPrefix))).ToList();
                 foreach (var file in fileRows)
                 {
-                    var suffix = file.Name == oldName ? "" : file.Name[oldName.Length..];
+                    var suffix = file.Name == oldName 
+                        ? "" 
+                        : file.Name[oldName.Length..];
                     file.Name = newName + suffix;
                     file.Changed = now;
                 }
@@ -337,25 +333,7 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
             throw;
         }
     }
-
-    public void BulkDelete(IEnumerable<string> names)
-    {
-        foreach (var name in names)
-            DeleteEntry(name);
-    }
-
-    public void BulkMove(IEnumerable<string> names, string targetFolder)
-    {
-        foreach (var name in names)
-        {
-            var shortName = name.Contains('/') ? name[(name.LastIndexOf('/') + 1)..] : name;
-            var newName = string.IsNullOrEmpty(targetFolder) 
-                ? shortName 
-                : $"{targetFolder}/{shortName}";
-            MoveEntry(name, newName);
-        }
-    }
-
+    
     public bool ToggleFavorite(string name)
     {
         var entry = db.Files.FirstOrDefault(f => f.Name == name && !f.IsDeleted);
