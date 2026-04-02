@@ -15,13 +15,6 @@ public class VersionRepository(AppDbContext db, DiffService diffService)
             .ToList();
     }
 
-    public FileVersion? GetVersion(long fileId, int version)
-    {
-        return db.Versions
-            .AsNoTracking()
-            .FirstOrDefault(v => v.FileId == fileId && v.Version == version);
-    }
-
     public (byte[]? Content, string MimeType) GetContent(long fileId, int version)
     {
         var targetVersion = db.Versions
@@ -39,7 +32,8 @@ public class VersionRepository(AppDbContext db, DiffService diffService)
         // Om det är en diff behöver vi återskapa innehållet.
         // För enkelhetens skull i denna implementation sparar vi diffen så att den 
         // kan rekonstruera filen helt själv (se DiffService.ApplyDiff).
-        if (targetVersion.Content == null) return (null, targetVersion.MimeType);
+        if (targetVersion.Content == null) 
+            return (null, targetVersion.MimeType);
         
         var diffText = Encoding.UTF8.GetString(targetVersion.Content);
         var reconstructedText = diffService.ApplyDiff("", diffText);
