@@ -4,7 +4,7 @@
       <div class="panel-header">
         <h2 class="panel-title">Filen finns redan</h2>
         <button class="btn btn-ghost btn-icon btn-sm" (click)="store.handleConflictResolve('cancel')">
-          <icon-cross [size]="15" />
+          <ng-icon name="radixCross1" />
         </button>
       </div>
 
@@ -18,7 +18,7 @@
           <div class="comparison-item card">
             <p class="comparison-label">Nuvarande i molnet</p>
             <div class="comparison-file">
-              <icon-file [size]="20" style="color: var(--accent);" />
+              <ng-icon name="radixFile" size="20px" style="color: var(--accent);" />
               <span class="comparison-name">{{ store.nav.shortName(conflict.existing.name) }}</span>
             </div>
             <p class="comparison-size">{{ conflict.existing.bytes | fileSize }}</p>
@@ -29,7 +29,7 @@
           <div class="comparison-item card comparison-item-new">
             <p class="comparison-label comparison-label-accent">Din nya fil</p>
             <div class="comparison-file">
-              <icon-file [size]="20" style="color: var(--accent);" />
+              <ng-icon name="radixFile" size="20px" style="color: var(--accent);" />
               <span class="comparison-name">{{ conflict.newFile.name }}</span>
             </div>
             <p class="comparison-size">{{ conflict.newFile.size | fileSize }}</p>

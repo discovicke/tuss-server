@@ -1,10 +1,10 @@
 ﻿import { Component, inject } from '@angular/core';
 import { ConfirmService } from './confirm.service';
-import { CrossIconComponent } from '../icons/icons';
+import { NgIconComponent } from '@ng-icons/core';
 
 @Component({
   selector: 'app-confirm-dialog',
-  imports: [CrossIconComponent],
+  imports: [NgIconComponent],
   templateUrl: './confirm-dialog.component.html',
   styleUrl: './confirm-dialog.component.scss',
 })
