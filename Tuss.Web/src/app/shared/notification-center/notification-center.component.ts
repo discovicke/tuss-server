@@ -1,16 +1,10 @@
 ﻿import { Component, inject, signal, computed } from '@angular/core';
 import { ToastService, Toast } from '../toast/toast.service';
-import {
-  BellIconComponent, CheckCircleIconComponent, CrossCircleIconComponent,
-  InfoCircleIconComponent, TrashIconComponent,
-} from '../icons/icons';
+import { NgIconComponent } from '@ng-icons/core';
 
 @Component({
   selector: 'app-notification-center',
-  imports: [
-    BellIconComponent, CheckCircleIconComponent, CrossCircleIconComponent,
-    InfoCircleIconComponent, TrashIconComponent,
-  ],
+  imports: [NgIconComponent],
   templateUrl: './notification-center.component.html',
   styleUrl: './notification-center.component.scss',
 })

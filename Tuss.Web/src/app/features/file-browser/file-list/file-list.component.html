@@ -59,12 +59,12 @@
           <span class="file-icon">
                 @switch (entry.file ? store.iconType(entry) : 'folder') {
                   @case ('folder')  { <icon-folder  [size]="15" /> }
-                  @case ('image')   { <icon-image   [size]="15" /> }
-                  @case ('video')   { <icon-video   [size]="15" /> }
-                  @case ('code')    { <icon-code    [size]="15" /> }
-                  @case ('text')    { <icon-text    [size]="15" /> }
-                  @case ('archive') { <icon-archive [size]="15" /> }
-                  @default          { <icon-file    [size]="15" /> }
+                  @case ('image')   { <ng-icon name="radixImage" /> }
+                  @case ('video')   { <ng-icon name="radixVideo" /> }
+                  @case ('code')    { <ng-icon name="radixCode" /> }
+                  @case ('text')    { <ng-icon name="radixText" /> }
+                  @case ('archive') { <ng-icon name="radixArchive" /> }
+                  @default          { <ng-icon name="radixFile" /> }
                 }
               </span>
 
@@ -83,9 +83,9 @@
                 @if (entry.file) {
                   <button class="btn btn-ghost btn-icon btn-sm btn-fav" [class.btn-fav--active]="entry.isFavorite" (click)="store.toggleFavorite(entry)" title="Favoritmarkera">
                     @if (entry.isFavorite) {
-                      <icon-star-filled [size]="14" />
+                      <ng-icon name="radixStarFilled" size="14px" />
                     } @else {
-                      <icon-star [size]="14" />
+                      <ng-icon name="radixStar" size="14px" />
                     }
                   </button>
                 }
@@ -96,34 +96,34 @@
                   <button class="btn btn-ghost btn-icon btn-sm"
                           (click)="toggleMenu(entry.name, $event)"
                           title="Alternativ">
-                    <icon-dots-horizontal [size]="15" />
+                    <ng-icon name="radixDotsHorizontal" />
                   </button>
 
                   @if (menuOpenFor() === entry.name) {
                     <div class="row-menu">
                       @if (entry.file) {
                         <button class="row-menu-item" (click)="store.showVersions(entry); closeMenu()">
-                          <icon-clock [size]="15" /> <span>Versioner</span>
+                          <ng-icon name="radixClock" /> <span>Versioner</span>
                         </button>
                         <a class="row-menu-item" [href]="store.downloadUrl(entry.name)"
                            [attr.download]="store.nav.shortName(entry.name)"
                            (click)="closeMenu()">
-                          <icon-download [size]="15" /> <span>Ladda ned</span>
+                          <ng-icon name="radixDownload" /> <span>Ladda ned</span>
                         </a>
                         <button class="row-menu-item" (click)="store.cutEntry(entry); closeMenu()">
-                          <icon-scissors [size]="15" /> <span>Klipp ut</span>
+                          <ng-icon name="radixScissors" /> <span>Klipp ut</span>
                         </button>
                         <div class="row-menu-divider"></div>
                         <button class="row-menu-item row-menu-danger" (click)="store.deleteFile(entry.name); closeMenu()">
-                          <icon-trash [size]="15" /> <span>Ta bort</span>
+                          <ng-icon name="radixTrash" /> <span>Ta bort</span>
                         </button>
                       } @else {
                         <button class="row-menu-item" (click)="store.cutEntry(entry); closeMenu()">
-                          <icon-scissors [size]="15" /> <span>Klipp ut</span>
+                          <ng-icon name="radixScissors" /> <span>Klipp ut</span>
                         </button>
                         <div class="row-menu-divider"></div>
                         <button class="row-menu-item row-menu-danger" (click)="store.deleteFolder(entry.name); closeMenu()">
-                          <icon-trash [size]="15" /> <span>Ta bort</span>
+                          <ng-icon name="radixTrash" /> <span>Ta bort</span>
                         </button>
                       }
                     </div>

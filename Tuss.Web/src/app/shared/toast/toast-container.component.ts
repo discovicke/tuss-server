@@ -1,13 +1,10 @@
 ﻿import { Component, inject } from '@angular/core';
 import { ToastService } from './toast.service';
-import {
-  CheckCircleIconComponent, CrossCircleIconComponent,
-  InfoCircleIconComponent, CrossIconComponent,
-} from '../icons/icons';
+import { NgIconComponent } from '@ng-icons/core';
 
 @Component({
   selector: 'app-toast-container',
-  imports: [CheckCircleIconComponent, CrossCircleIconComponent, InfoCircleIconComponent, CrossIconComponent],
+  imports: [NgIconComponent],
   templateUrl: './toast-container.component.html',
   styleUrl: './toast-container.component.scss',
 })

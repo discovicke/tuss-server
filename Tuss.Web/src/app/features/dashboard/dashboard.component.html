@@ -8,7 +8,7 @@
   @if (nav.recentFiles().length > 0) {
     <section class="dash-section">
       <h2 class="dash-section-title">
-        <icon-clock [size]="15" />
+        <ng-icon name="radixClock" />
         Ta vid där du slutade senast
       </h2>
       <p class="dash-subtitle">Dina fem senast ändrade filer:</p>
@@ -18,10 +18,10 @@
           <button class="dash-file-row" (click)="openFile(entry)">
             <span class="file-icon">
               @switch (iconType(entry)) {
-                @case ('image')   { <icon-image   [size]="15" /> }
-                @case ('code')    { <icon-code    [size]="15" /> }
-                @case ('text')    { <icon-text    [size]="15" /> }
-                @default          { <icon-file    [size]="15" /> }
+                @case ('image')   { <ng-icon name="radixImage" /> }
+                @case ('code')    { <ng-icon name="radixCode" /> }
+                @case ('text')    { <ng-icon name="radixText" /> }
+                @default          { <ng-icon name="radixFile" /> }
               }
             </span>
             <span class="dash-file-name">{{ nav.shortName(entry.name) }}</span>

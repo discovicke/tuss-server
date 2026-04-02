@@ -2,7 +2,7 @@
   Component, inject, signal, computed, effect, untracked, ElementRef, viewChild,
   input, output, OnDestroy,
 } from '@angular/core';
-import { CrossIconComponent } from '../../../shared/icons/icons';
+import { NgIconComponent } from '@ng-icons/core';
 import { FileSizePipe } from '../../../shared/pipes/file-size.pipe';
 import { ApiService } from '../../../core/services/api.service';
 import { languageFromExtension, isTextFile } from '../../../shared/codemirror/language-map';
@@ -20,7 +20,7 @@ type DiffMode = 'text' | 'image' | 'binary';
 
 @Component({
   selector: 'app-diff-viewer',
-  imports: [CrossIconComponent, FileSizePipe],
+  imports: [NgIconComponent, FileSizePipe],
   templateUrl: './diff-viewer.component.html',
   styleUrl: './diff-viewer.component.scss',
 })

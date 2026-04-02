@@ -1,10 +1,7 @@
 ﻿import { Component, inject } from '@angular/core';
 import { NavigationService } from '../../core/services/navigation.service';
 import { StoredFile } from '../../core/models/file.model';
-import {
-  ClockIconComponent, FileIconComponent, ImageIconComponent,
-  CodeIconComponent, TextIconComponent,
-} from '../../shared/icons/icons';
+import { NgIconComponent } from '@ng-icons/core';
 import { FileSizePipe } from '../../shared/pipes/file-size.pipe';
 
 const IMAGE_EXTS = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif','.bmp']);
@@ -13,11 +10,7 @@ const TEXT_EXTS  = new Set(['.txt','.log','.csv','.env','.ini','.cfg']);
 
 @Component({
   selector: 'app-dashboard',
-  imports: [
-    ClockIconComponent, FileIconComponent, ImageIconComponent,
-    CodeIconComponent, TextIconComponent,
-    FileSizePipe,
-  ],
+  imports: [NgIconComponent, FileSizePipe],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
@@ -40,4 +33,3 @@ export class DashboardComponent {
     this.nav.navigateTo(parentPath);
   }
 }
-

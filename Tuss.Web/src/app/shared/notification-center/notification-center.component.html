@@ -1,6 +1,6 @@
 ﻿<div class="nc-container">
   <button class="nc-bell btn btn-ghost btn-icon btn-sm" (click)="toggle()" aria-label="Notiser">
-    <icon-bell [size]="17" />
+    <ng-icon name="radixBell" size="15px" />
     @if (unreadCount() > 0) {
       <span class="nc-badge">{{ unreadCount() > 9 ? '9+' : unreadCount() }}</span>
     }
@@ -12,7 +12,7 @@
         <span class="nc-title">Händelser</span>
         @if (toastService.notifications().length > 0) {
           <button class="btn btn-ghost btn-sm" (click)="toastService.clearNotifications()">
-            <icon-trash [size]="13" /> Rensa
+            <ng-icon name="radixTrash" size="13px" /> Rensa
           </button>
         }
       </div>
@@ -35,9 +35,9 @@
             <div class="nc-item" [class]="'nc-item--' + n.type">
                   <span class="nc-item-icon">
                     @switch (n.type) {
-                      @case ('success') { <icon-check-circle [size]="14" /> }
-                      @case ('error')   { <icon-cross-circle [size]="14" /> }
-                      @default           { <icon-info-circle [size]="14" /> }
+                      @case ('success') { <ng-icon name="radixCheckCircled" size="14px" /> }
+                      @case ('error')   { <ng-icon name="radixCrossCircled" size="14px" /> }
+                      @default           { <ng-icon name="radixInfoCircled" size="14px" /> }
                     }
                   </span>
               <div class="nc-item-body">

@@ -6,12 +6,12 @@
          [href]="store.previewUrl()!"
          [attr.download]="store.previewName()"
          title="Ladda ned">
-        <icon-download [size]="15" />
+        <ng-icon name="radixDownload" />
       </a>
       <button class="btn btn-ghost btn-icon btn-sm preview-btn"
               (click)="store.closePreview()"
               aria-label="Stäng förhandsvisning">
-        <icon-cross [size]="15" />
+        <ng-icon name="radixCross1" />
       </button>
     </div>
     <img class="preview-img"

@@ -7,7 +7,7 @@
       <p class="vp-filename mono">{{ fileName() }}</p>
     </div>
     <button class="btn btn-ghost btn-icon btn-sm" (click)="closed.emit()" aria-label="Stäng">
-      <icon-cross [size]="15" />
+      <ng-icon name="radixCross1" />
     </button>
   </div>
 
@@ -29,7 +29,7 @@
             <div class="vp-icons">
               @if (!v.isCurrent) {
                 <button class="btn btn-ghost btn-icon btn-sm" (click)="compare(v.version)" title="Jämför med aktuell">
-                  <icon-eye [size]="14" />
+                  <ng-icon name="radixEyeOpen" size="14px" />
                 </button>
               }
               <a class="btn btn-ghost btn-icon btn-sm"
@@ -37,7 +37,7 @@
                  target="_blank"
                  [attr.download]="fileName()"
                  title="Ladda ned">
-                <icon-download [size]="14" />
+                <ng-icon name="radixDownload" size="14px" />
               </a>
             </div>
           </div>
@@ -51,7 +51,7 @@
             </div>
             @if (!v.isCurrent) {
               <button class="btn btn-secondary btn-sm" (click)="restore(v.version)" [disabled]="restoring()">
-                <icon-reset [size]="13" /> Återställ
+                <ng-icon name="radixReset" size="13px" /> Återställ
               </button>
             }
           </div>

@@ -19,13 +19,13 @@
            [href]="downloadUrl()"
            [attr.download]="shortName()"
            title="Ladda ned">
-          <icon-download [size]="15" />
+          <ng-icon name="radixDownload" />
         </a>
 
         <button class="btn btn-ghost btn-icon btn-sm editor-btn"
                 (click)="close()"
                 aria-label="Stäng">
-          <icon-cross [size]="15" />
+          <ng-icon name="radixCross1" />
         </button>
       </div>
     </div>

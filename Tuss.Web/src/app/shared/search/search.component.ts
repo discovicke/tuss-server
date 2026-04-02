@@ -2,10 +2,8 @@
 import { FormsModule } from '@angular/forms';
 import { NavigationService } from '../../core/services/navigation.service';
 import { StoredFile } from '../../core/models/file.model';
-import {
-  SearchIconComponent, FileIconComponent, FolderIconComponent,
-  ImageIconComponent, CrossIconComponent,
-} from '../icons/icons';
+import { NgIconComponent } from '@ng-icons/core';
+import { FolderIconComponent } from '../icons/icons';
 
 const IMAGE_EXTS = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif','.bmp']);
 
@@ -13,8 +11,7 @@ const IMAGE_EXTS = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif',
   selector: 'app-search',
   imports: [
     FormsModule,
-    SearchIconComponent, FileIconComponent, FolderIconComponent,
-    ImageIconComponent, CrossIconComponent,
+    NgIconComponent, FolderIconComponent,
   ],
   templateUrl: './search.component.html',
   styleUrl: './search.component.scss',

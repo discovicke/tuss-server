@@ -1,10 +1,10 @@
 ﻿import { Component, inject } from '@angular/core';
 import { FileBrowserStore } from '../file-browser.store';
-import { CrossIconComponent, DownloadIconComponent } from '../../../shared/icons/icons';
+import { NgIconComponent } from '@ng-icons/core';
 
 @Component({
   selector: 'app-image-preview',
-  imports: [CrossIconComponent, DownloadIconComponent],
+  imports: [NgIconComponent],
   templateUrl: './image-preview.component.html',
   styleUrl: './image-preview.component.scss',
 })

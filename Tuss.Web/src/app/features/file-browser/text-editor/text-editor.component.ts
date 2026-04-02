@@ -3,7 +3,7 @@
   input, output, OnDestroy, DestroyRef,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CrossIconComponent, DownloadIconComponent } from '../../../shared/icons/icons';
+import { NgIconComponent } from '@ng-icons/core';
 import { ApiService } from '../../../core/services/api.service';
 import { languageFromExtension } from '../../../shared/codemirror/language-map';
 
@@ -15,7 +15,7 @@ import { tussTheme, tussHighlightStyle } from '../../../shared/codemirror/tuss-t
 
 @Component({
   selector: 'app-text-editor',
-  imports: [CrossIconComponent, DownloadIconComponent],
+  imports: [NgIconComponent],
   templateUrl: './text-editor.component.html',
   styleUrl: './text-editor.component.scss',
 })

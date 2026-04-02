@@ -15,7 +15,7 @@
       </div>
       @for (item of store.trashEntries(); track item.id) {
         <div class="file-row">
-          <span class="file-icon"><icon-file [size]="15" /></span>
+          <span class="file-icon"><ng-icon name="radixFile" /></span>
           <span class="file-name">{{ item.name }}</span>
           <span class="file-meta file-meta-size">
                 @if (item.isFile) { {{ item.bytes | fileSize }} }
@@ -23,10 +23,10 @@
           <span class="file-meta file-meta-date">{{ item.deletedAt }}</span>
           <span class="file-actions">
                 <button class="btn btn-ghost btn-icon btn-sm" (click)="store.restoreFromTrash(item)" title="Återställ">
-                  <icon-reset [size]="15" />
+                  <ng-icon name="radixReset" />
                 </button>
                 <button class="btn btn-ghost btn-icon btn-sm action-danger" (click)="store.hardDelete(item)" title="Radera permanent">
-                  <icon-trash [size]="15" />
+                  <ng-icon name="radixTrash" />
                 </button>
               </span>
         </div>

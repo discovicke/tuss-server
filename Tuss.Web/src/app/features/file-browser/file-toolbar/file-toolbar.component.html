@@ -3,7 +3,7 @@
     @for (crumb of store.nav.breadcrumbs(); track crumb.path; let last = $last) {
       @if (!last) {
         <button class="breadcrumb-link" (click)="store.nav.navigateTo(crumb.path)">{{ crumb.label }}</button>
-        <span class="breadcrumb-sep"><icon-chevron-right [size]="15" /></span>
+        <span class="breadcrumb-sep"><ng-icon name="radixChevronRight" /></span>
       } @else {
         <span class="breadcrumb-current">{{ crumb.label }}</span>
       }
@@ -20,14 +20,14 @@
 
       <div class="new-menu-container">
         <button class="btn btn-primary" (click)="store.toggleNewMenu()" [disabled]="store.loading()">
-          <icon-plus [size]="15" />
+          <ng-icon name="radixPlus" />
           <span>Ny</span>
         </button>
 
         @if (store.showNewMenu()) {
           <div class="context-menu new-menu">
             <button class="context-menu-item" (click)="store.triggerUpload(fileInput)">
-              <icon-upload [size]="15" />
+              <ng-icon name="radixUpload" />
               <span>Ladda upp fil</span>
             </button>
             <button class="context-menu-item" (click)="store.startCreateFolder()">
@@ -45,7 +45,7 @@
               [disabled]="store.loading()"
               aria-label="Uppdatera"
               title="Uppdatera">
-        <icon-reset [size]="15" />
+        <ng-icon name="radixReload" />
       </button>
     </div>
   } @else {
@@ -55,7 +55,7 @@
               [disabled]="store.loading()"
               aria-label="Uppdatera"
               title="Uppdatera">
-        <icon-reset [size]="15" />
+        <ng-icon name="radixReset" />
       </button>
     </div>
   }

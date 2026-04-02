@@ -3,17 +3,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FileVersion } from '../../core/models/file.model';
 import { ApiService } from '../../core/services/api.service';
 import { FileSizePipe } from '../../shared/pipes/file-size.pipe';
-import {
-  CrossIconComponent, DownloadIconComponent, ResetIconComponent, EyeIconComponent,
-} from '../../shared/icons/icons';
+import { NgIconComponent } from '@ng-icons/core';
 import { ToastService } from '../../shared/toast/toast.service';
 
 @Component({
   selector: 'app-file-versions',
-  imports: [
-    FileSizePipe,
-    CrossIconComponent, DownloadIconComponent, ResetIconComponent, EyeIconComponent,
-  ],
+  imports: [FileSizePipe, NgIconComponent],
   templateUrl: './file-versions.component.html',
   styleUrl: './file-versions.component.scss',
 })

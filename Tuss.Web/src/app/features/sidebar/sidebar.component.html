@@ -4,7 +4,7 @@
 
     <!-- Hem -->
     <button class="nav-item" [class.active]="nav.isDashboard()" (click)="nav.navigateToDashboard()">
-      <span class="nav-icon"><icon-home [size]="15" /></span>
+      <span class="nav-icon"><ng-icon name="radixHome" /></span>
       <span class="nav-label">Hem</span>
     </button>
 
@@ -16,9 +16,9 @@
       </button>
       <button class="nav-collapse-btn" (click)="filesCollapsed.set(!filesCollapsed())" aria-label="Visa/dölj mappträd">
         @if (filesCollapsed()) {
-          <icon-chevron-right [size]="12" />
+          <ng-icon name="radixChevronRight" size="12px" />
         } @else {
-          <icon-chevron-down [size]="12" />
+          <ng-icon name="radixChevronDown" size="12px" />
         }
       </button>
     </div>
@@ -33,9 +33,9 @@
           @if (!entry.file) {
             <button class="nav-expand-btn" (click)="toggleExpand(entry.name, $event)">
               @if (isExpanded(entry.name)) {
-                <icon-chevron-down [size]="12" />
+                <ng-icon name="radixChevronDown" size="12px" />
               } @else {
-                <icon-chevron-right [size]="12" />
+                <ng-icon name="radixChevronRight" size="12px" />
               }
             </button>
           } @else {
@@ -55,8 +55,8 @@
                     <icon-folder [size]="15" />
                   }
                 }
-                @case ('image') { <icon-image [size]="15" /> }
-                @default { <icon-file [size]="15" /> }
+                @case ('image') { <ng-icon name="radixImage" /> }
+                @default { <ng-icon name="radixFile" /> }
               }
             </span>
             <span class="nav-label">{{ nav.shortName(entry.name) }}</span>
@@ -71,7 +71,7 @@
 
     <!-- Datorer (placeholder) -->
     <button class="nav-item nav-item-disabled" disabled>
-      <span class="nav-icon"><icon-monitor [size]="15" /></span>
+      <span class="nav-icon"><ng-icon name="radixDesktop" /></span>
       <span class="nav-label">Datorer</span>
     </button>
   </div>
@@ -82,7 +82,7 @@
       <span class="nav-section-label">Senast ändrade</span>
       @for (entry of nav.recentFiles(); track entry.name) {
         <button class="nav-item nav-item-file" (click)="navigate(entry)">
-          <span class="nav-icon"><icon-clock [size]="13" /></span>
+          <span class="nav-icon"><ng-icon name="radixClock" size="13px" /></span>
           <span class="nav-label">{{ nav.shortName(entry.name) }}</span>
         </button>
       }
@@ -92,14 +92,14 @@
   <!-- Nedre del: Favoriter + Papperskorg -->
   <div class="nav-bottom">
     <button class="nav-item" [class.active]="nav.isFavorites()" (click)="nav.navigateToFavorites()">
-      <span class="nav-icon"><icon-star-filled [size]="15" /></span>
+      <span class="nav-icon"><ng-icon name="radixStarFilled" /></span>
       <span class="nav-label">Favoriter</span>
       @if (nav.favorites().length > 0) {
         <span class="nav-count">{{ nav.favorites().length }}</span>
       }
     </button>
     <button class="nav-item" [class.active]="nav.isTrash()" (click)="nav.navigateToTrash()">
-      <span class="nav-icon"><icon-trash [size]="15" /></span>
+      <span class="nav-icon"><ng-icon name="radixTrash" /></span>
       <span class="nav-label">Papperskorg</span>
     </button>
   </div>

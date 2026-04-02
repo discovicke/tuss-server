@@ -1,6 +1,6 @@
 ﻿<div class="search-container">
   <div class="search-input-wrapper">
-    <icon-search [size]="14" />
+    <ng-icon name="radixMagnifyingGlass" size="14px" />
     <input class="search-input"
            type="text"
            placeholder="Sök filer..."
@@ -10,7 +10,7 @@
            autocomplete="off" />
     @if (query()) {
       <button class="search-clear" (click)="clear()" aria-label="Rensa">
-        <icon-cross [size]="12" />
+        <ng-icon name="radixCross1" size="12px" />
       </button>
     }
   </div>
@@ -25,8 +25,8 @@
             <span class="search-result-icon">
               @switch (iconType(entry)) {
                 @case ('folder') { <icon-folder [size]="14" /> }
-                @case ('image')  { <icon-image [size]="14" /> }
-                @default         { <icon-file [size]="14" /> }
+                @case ('image')  { <ng-icon name="radixImage" size="14px" /> }
+                @default         { <ng-icon name="radixFile" size="14px" /> }
               }
             </span>
             <span class="search-result-name">{{ entry.name }}</span>

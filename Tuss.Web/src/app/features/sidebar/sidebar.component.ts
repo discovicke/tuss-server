@@ -2,23 +2,16 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { NavigationService } from '../../core/services/navigation.service';
 import { StoredFile } from '../../core/models/file.model';
-import {
-  HomeIconComponent, FolderIconComponent, FolderOpenIconComponent,
-  ChevronRightIconComponent, ChevronDownIconComponent,
-  FileIconComponent, ImageIconComponent,
-  TrashIconComponent, ClockIconComponent, StarFilledIconComponent,
-  MonitorIconComponent,
-} from '../../shared/icons/icons';
+import { NgIconComponent } from '@ng-icons/core';
+import { FolderIconComponent, FolderOpenIconComponent } from '../../shared/icons/icons';
 
 const IMAGE_EXTS  = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif','.bmp']);
 
 @Component({
   selector: 'app-sidebar',
   imports: [
-    NgTemplateOutlet, HomeIconComponent, FolderIconComponent,
-    FolderOpenIconComponent, ChevronRightIconComponent, ChevronDownIconComponent,
-    FileIconComponent, ImageIconComponent, TrashIconComponent, ClockIconComponent,
-    StarFilledIconComponent, MonitorIconComponent,
+    NgTemplateOutlet, NgIconComponent,
+    FolderIconComponent, FolderOpenIconComponent,
   ],
   templateUrl: './sidebar.component.html',
 })
