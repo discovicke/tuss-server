@@ -32,7 +32,7 @@
   gap: var(--space-2);
   font-size: var(--text-2xl);
   color: var(--text-primary);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.05em;
   text-decoration: none;
 
   &:hover {
@@ -77,6 +77,8 @@
     ::ng-deep .nav-label { opacity: 0; transition: opacity 150ms; }
     ::ng-deep .nav-item-container { opacity: 0; height: 0; overflow: hidden; transition: opacity 150ms, height 150ms; }
     ::ng-deep .nav-expand-btn,
+    ::ng-deep .nav-section-label,
+    ::ng-deep .nav-collapse-btn,
     ::ng-deep .nav-expand-spacer { display: none; }
 
     &:hover {
@@ -91,6 +93,8 @@
       ::ng-deep .nav-label { opacity: 1; }
       ::ng-deep .nav-item-container { opacity: 1; height: auto; }
       ::ng-deep .nav-expand-btn,
+      ::ng-deep .nav-section-label,
+      ::ng-deep .nav-collapse-btn,
       ::ng-deep .nav-expand-spacer { display: flex; }
     }
   }
