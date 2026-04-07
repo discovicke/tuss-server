@@ -1,6 +1,6 @@
 ﻿<div class="search-container">
   <div class="search-input-wrapper">
-    <ng-icon name="radixMagnifyingGlass" size="14px" />
+    <ng-icon name="radixMagnifyingGlass" />
     <input class="search-input"
            type="text"
            placeholder="Sök filer..."
@@ -10,7 +10,7 @@
            autocomplete="off" />
     @if (query()) {
       <button class="search-clear" (click)="clear()" aria-label="Rensa">
-        <ng-icon name="radixCross1" size="12px" />
+        <ng-icon name="radixCross1" />
       </button>
     }
   </div>
