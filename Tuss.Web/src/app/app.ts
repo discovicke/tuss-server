@@ -9,6 +9,7 @@ import { SearchComponent } from './shared/search/search.component';
 import { NavigationService } from './core/services/navigation.service';
 import { ApiService } from './core/services/api.service';
 import { StoredFile } from './core/models/file.model';
+import { SignalRService } from './core/services/signalr.service';
 
 @Component({
   selector: 'app-root',
@@ -24,6 +25,7 @@ export class App {
   title = 'Tuss';
   nav = inject(NavigationService);
   private api = inject(ApiService);
+  private signalR = inject(SignalRService);
 
   constructor() {
     // Initial load so dashboard and sidebar have data
@@ -32,6 +34,8 @@ export class App {
       this.flattenEntries(map, '', flat);
       this.nav.allEntries.set(flat);
     });
+
+    this.signalR.start();
   }
 
   private flattenEntries(map: Record<string, any>, prefix: string, out: StoredFile[]) {
