@@ -90,12 +90,14 @@ export class NavigationService {
     this.isDashboard.set(false);
     this.isTrash.set(false);
     this.isFavorites.set(false);
+    this.isComputers.set(false);
     this.currentPath.set(path);
   }
 
   navigateToTrash() {
     this.isDashboard.set(false);
     this.isFavorites.set(false);
+    this.isComputers.set(false);
     this.isTrash.set(true);
     this.currentPath.set('');
   }
@@ -104,12 +106,14 @@ export class NavigationService {
     this.isDashboard.set(true);
     this.isTrash.set(false);
     this.isFavorites.set(false);
+    this.isComputers.set(false);
     this.currentPath.set('');
   }
 
   navigateToFavorites() {
     this.isDashboard.set(false);
     this.isTrash.set(false);
+    this.isComputers.set(false);
     this.isFavorites.set(true);
     this.currentPath.set('');
   }
