@@ -23,6 +23,8 @@
 
       @if (nav.isDashboard()) {
         <app-dashboard />
+      } @else if (nav.isComputers()) {
+        <app-computers />
       } @else {
         <app-file-browser #browser />
       }

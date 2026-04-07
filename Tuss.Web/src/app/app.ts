@@ -10,13 +10,15 @@ import { NavigationService } from './core/services/navigation.service';
 import { ApiService } from './core/services/api.service';
 import { StoredFile } from './core/models/file.model';
 import { SignalRService } from './core/services/signalr.service';
+import { ComputersComponent } from './features/computers/computers.component';
+
 
 @Component({
   selector: 'app-root',
   imports: [
     FileBrowserComponent, SidebarComponent, DashboardComponent,
     ConfirmDialogComponent, ToastContainerComponent,
-    NotificationCenterComponent, SearchComponent,
+    NotificationCenterComponent, SearchComponent, ComputersComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
