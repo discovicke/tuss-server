@@ -28,6 +28,7 @@ using var http = new HttpClient
 {
     BaseAddress = baseUri
 };
+http.DefaultRequestHeaders.Add("X-Machine-Name", Environment.MachineName);
 
 
 return command switch
