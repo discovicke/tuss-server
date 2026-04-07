@@ -22,6 +22,7 @@ builder.Services.AddScoped<DatabaseService>();
 builder.Services.AddScoped<DiffService>();
 builder.Services.AddScoped<VersionRepository>();
 builder.Services.AddScoped<FileRepository>();
+builder.Services.AddSingleton<SyncLogService>();
 
 var app = builder.Build();
 
@@ -51,6 +52,8 @@ app.UseStaticFiles();
 app.MapBulkEndpoints();       // Måste registreras före fil-endpoints (mer specifika rutter först)
 app.MapVersionEndpoints();
 app.MapFileEndpoints();
+app.MapClientEndpoints();
+app.MapGet("/api/sync-log", (SyncLogService syncLog) => Results.Ok(syncLog.All));
 
 // ─── SignalR ─────────────────────────────────────────────────────────────────
 
