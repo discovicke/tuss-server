@@ -32,8 +32,15 @@ public static class FileEndpoints
         });
 
         // GET /api/files/{*path} – hämta fil (innehåll) eller mapp (JSON)
-        app.MapGet("/api/files/{*path}", (string path, FileRepository files, HttpContext context) =>
+        app.MapGet("/api/files/{*path}", (
+            string path, FileRepository files, HttpContext context, SyncLogService syncLog) =>
         {
+            var machine = context.Request.Headers["X-Machine-Name"].ToString();
+            if (!string.IsNullOrEmpty(machine))
+            {
+                var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                syncLog.Record(machine, $"GET {path}", ip);
+            }
             var entry = files.GetByName(path);
             if (entry is null) return Results.NotFound();
 
@@ -88,8 +95,16 @@ public static class FileEndpoints
         });
 
         // PUT /api/files/{*path} – skapa/uppdatera fil eller mapp
-        app.MapPut("/api/files/{*path}", async (string path, FileRepository files, HttpContext context, IHubContext<FileHub> hub) =>
+        app.MapPut("/api/files/{*path}", async (
+            string path, FileRepository files, HttpContext context, 
+            IHubContext<FileHub> hub, SyncLogService syncLog) =>
         {
+            var machine = context.Request.Headers["X-Machine-Name"].ToString();
+            if (!string.IsNullOrEmpty(machine))
+            {
+                var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                syncLog.Record(machine, $"push", ip);
+            }
             var existedBefore = files.GetByName(path) is not null;
 
             if (!FileDtoMapper.HasBody(context))
@@ -179,14 +194,10 @@ public static class FileEndpoints
             var entry = files.GetByName(path);
             files.MoveEntry(path, newPath);
 
-            var deleteType = entry is { IsFile: true } 
-                ? SyncEventType.FileDeleted 
-                : SyncEventType.FolderDeleted;
-            var createType = entry is { IsFile: true } 
-                ? SyncEventType.FileCreated 
-                : SyncEventType.FolderCreated;
-            await hub.Clients.All.SendAsync("Event", (int)deleteType, path);
-            await hub.Clients.All.SendAsync("Event", (int)createType, newPath);
+            var moveType = entry is { IsFile: true } 
+                ? SyncEventType.FileMoved 
+                : SyncEventType.FolderMoved;
+            await hub.Clients.All.SendAsync("Event", (int)moveType, path, newPath);
             return Results.Ok();
         });
     }

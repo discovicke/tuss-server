@@ -41,15 +41,11 @@ public static class BulkEndpoints
                     : $"{req.targetFolder}/{shortName}";
 
                 files.MoveEntry(name, newName);
-
-                var deleteType = entry is { IsFile: true } 
-                    ? SyncEventType.FileDeleted 
-                    : SyncEventType.FolderDeleted;
-                var createType = entry is { IsFile: true } 
-                    ? SyncEventType.FileCreated 
-                    : SyncEventType.FolderCreated;
-                await hub.Clients.All.SendAsync("Event", (int)deleteType, name);
-                await hub.Clients.All.SendAsync("Event", (int)createType, newName);
+                
+                var moveType = entry is { IsFile: true } 
+                    ? SyncEventType.FileMoved 
+                    : SyncEventType.FolderMoved;
+                await hub.Clients.All.SendAsync("Event", (int)moveType, name, newName);
             }
             return Results.Ok();
         });
