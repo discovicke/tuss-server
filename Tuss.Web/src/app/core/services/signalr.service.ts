@@ -13,6 +13,8 @@ export enum SyncEventType {
   FolderCreated = 3,
   FolderUpdated = 4,
   FolderDeleted = 5,
+  FileMoved = 6,
+  FolderMoved = 7,
 }
 
 const EVENT_LABELS: Record<SyncEventType, string> = {
@@ -22,10 +24,13 @@ const EVENT_LABELS: Record<SyncEventType, string> = {
   [SyncEventType.FolderCreated]: 'Mapp skapad',
   [SyncEventType.FolderUpdated]: 'Mapp uppdaterad',
   [SyncEventType.FolderDeleted]: 'Mapp raderad',
+  [SyncEventType.FileMoved]:     'Fil flyttad',
+  [SyncEventType.FolderMoved]:   'Mapp flyttad',
 };
 
 @Injectable({ providedIn: 'root' })
 export class SignalRService implements OnDestroy {
+  readonly clientsVersion = signal(0);
   private toast  = inject(ToastService);
   private nav    = inject(NavigationService);
   private api    = inject(ApiService);
@@ -38,10 +43,12 @@ export class SignalRService implements OnDestroy {
   /** Starta uppkopplingen
    *  anropas en gång från App.ts */
   start() {
-    this.connection.on('Event', (eventType: number, path: string) => {
-      this.handleEvent(eventType as SyncEventType, path);
+    this.connection.on('Event', (eventType: number, path: string, newPath?: string) => {
+      this.handleEvent(eventType as SyncEventType, path, newPath);
     });
-
+    this.connection.on('ClientsChanged', () => {
+      this.clientsVersion.update(v => v + 1);
+    });
     this.connection
       .start()
       .catch(err => console.error('SignalR-fel:', err));
@@ -51,17 +58,22 @@ export class SignalRService implements OnDestroy {
     this.connection.stop();
   }
 
-  private handleEvent(type: SyncEventType, path: string) {
+  private handleEvent(type: SyncEventType, path: string, newPath?: string) {
     const label     = EVENT_LABELS[type] ?? 'Okänd händelse';
     const shortName = path.split('/').pop() ?? path;
-    const toastType = type === SyncEventType.FileDeleted || type === SyncEventType.FolderDeleted
-      ? 'error'
-      : type === SyncEventType.FileUpdated || type === SyncEventType.FolderUpdated
+    const toastType =
+      type === SyncEventType.FileUpdated || type === SyncEventType.FolderUpdated
+      ? 'info'
+      : type === SyncEventType.FileMoved || type === SyncEventType.FolderMoved
         ? 'info'
         : 'success';
 
+    const message = newPath
+    ? `${label}: ${shortName} → ${newPath.split('/').pop() ?? newPath}`
+    : `${label}: ${shortName}`;
+
     // Toast & spara i notiscenter
-    this.toast.show(`${label}: ${shortName}`, toastType);
+    this.toast.show(message, toastType);
 
     // Ladda om fillistan så UI synkar
     this.reloadFiles();
