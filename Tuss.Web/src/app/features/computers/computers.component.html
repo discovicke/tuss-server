@@ -1,0 +1,45 @@
+<div class="card">
+  <h2 class="font-serif">Anslutna webbklienter</h2>
+  <table class="file-list" style="width:100%">
+    <thead><tr class="file-header">
+      <th class="file-name">IP</th>
+      <th class="file-meta">Ansluten</th>
+      <th class="file-meta">Webbläsare</th>
+    </tr></thead>
+    <tbody>
+      @for (c of clients(); track c.connectedAt) {
+        <tr class="file-row">
+          <td class="file-name">{{ c.ip }}</td>
+          <td class="file-meta">{{ c.connectedAt | date:'HH:mm:ss' }}</td>
+          <td class="file-meta" style="font-size:0.75rem;opacity:0.6">{{ c.userAgent | slice:0:60 }}</td>
+        </tr>
+      }
+      @if (clients().length === 0) {
+        <tr class="file-row"><td colspan="3" style="opacity:0.5">Inga aktiva klienter</td></tr>
+      }
+    </tbody>
+  </table>
+
+  <h2 class="font-serif" style="margin-top:2rem">Senaste CLI-synkningar</h2>
+  <table class="file-list" style="width:100%">
+    <thead><tr class="file-header">
+      <th class="file-name">Datornamn</th>
+      <th class="file-meta">Kommando</th>
+      <th class="file-meta">IP</th>
+      <th class="file-meta">Tidpunkt</th>
+    </tr></thead>
+    <tbody>
+      @for (s of syncLog(); track s.machine) {
+        <tr class="file-row">
+          <td class="file-name">{{ s.machine }}</td>
+          <td class="file-meta">{{ s.lastCommand }}</td>
+          <td class="file-meta">{{ s.ip }}</td>
+          <td class="file-meta">{{ s.lastSync | date:'HH:mm:ss' }}</td>
+        </tr>
+      }
+      @if (syncLog().length === 0) {
+        <tr class="file-row"><td colspan="4" style="opacity:0.5">Ingen CLI-historik ännu</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
