@@ -10,7 +10,7 @@
 
     <!-- Mina filer — collapsible -->
     <div class="nav-section-header">
-      <button class="nav-item" [class.active]="!nav.isDashboard() && !nav.isTrash() && !nav.isFavorites() && isActive('')" (click)="navigate('')">
+      <button class="nav-item" [class.active]="!nav.isDashboard() && !nav.isTrash() && !nav.isFavorites() && !nav.isComputers() && isActive('')" (click)="navigate('')">
         <span class="nav-icon"><icon-folder [size]="15" /></span>
         <span class="nav-label">Mina filer</span>
       </button>
