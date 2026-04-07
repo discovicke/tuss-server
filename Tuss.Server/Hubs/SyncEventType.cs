@@ -8,8 +8,11 @@ public enum SyncEventType
     FileCreated,
     FileUpdated,
     FileDeleted,
+    FileMoved,
+    FolderMoved,
     FolderCreated,
     FolderUpdated,
     FolderDeleted,
+
 }
 
