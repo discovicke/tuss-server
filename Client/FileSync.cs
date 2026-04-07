@@ -153,7 +153,7 @@ public static class FileSync
     {
         return Directory
             .EnumerateFiles(cwd, "*", SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(cwd, f))
+            .Select(f => Path.GetRelativePath(cwd, f).Replace('\\', '/'))
             .ToList();
     }
 }
