@@ -1,4 +1,4 @@
-import { Injectable, inject, OnDestroy } from '@angular/core';
+import { Injectable, inject, OnDestroy, signal } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { ToastService } from '../../shared/toast/toast.service';
 import { NavigationService } from './navigation.service';
@@ -7,15 +7,16 @@ import { StoredFile } from '../models/file.model';
 
 /** Se SyncEventType-enum på server - synkad */
 export enum SyncEventType {
-  FileCreated = 0,
-  FileUpdated = 1,
-  FileDeleted = 2,
-  FolderCreated = 3,
-  FolderUpdated = 4,
-  FolderDeleted = 5,
-  FileMoved = 6,
-  FolderMoved = 7,
+  FileCreated   = 0,
+  FileUpdated   = 1,
+  FileDeleted   = 2,
+  FileMoved     = 3,
+  FolderMoved   = 4,
+  FolderCreated = 5,
+  FolderUpdated = 6,
+  FolderDeleted = 7,
 }
+
 
 const EVENT_LABELS: Record<SyncEventType, string> = {
   [SyncEventType.FileCreated]:   'Fil skapad',

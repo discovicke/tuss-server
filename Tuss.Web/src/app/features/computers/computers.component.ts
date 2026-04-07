@@ -1,6 +1,7 @@
 import { Component, inject, signal, effect } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { NgIconComponent } from '@ng-icons/core';
+import { DatePipe, SlicePipe } from '@angular/common';
 import { SignalRService } from '../../core/services/signalr.service';
 
 interface ConnectedClient { ip: string; userAgent: string; connectedAt: string; }
@@ -8,7 +9,7 @@ interface SyncEntry      { machine: string; lastCommand: string; ip: string; las
 
 @Component({
   selector: 'app-computers',
-  imports: [NgIconComponent],
+  imports: [NgIconComponent, DatePipe, SlicePipe],
   templateUrl: './computers.component.html',
   styleUrl: './computers.component.scss',
 })
