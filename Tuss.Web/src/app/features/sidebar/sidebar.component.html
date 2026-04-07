@@ -69,8 +69,8 @@
       }
     </ng-template>
 
-    <!-- Datorer (placeholder) -->
-    <button class="nav-item nav-item-disabled" disabled>
+    <!-- Datorer -->
+    <button class="nav-item" [class.active]="nav.isComputers()" (click)="nav.navigateToComputers()">
       <span class="nav-icon"><ng-icon name="radixDesktop" /></span>
       <span class="nav-label">Datorer</span>
     </button>

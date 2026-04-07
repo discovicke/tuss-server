@@ -10,6 +10,9 @@ export class NavigationService {
   /** Om vi är i papperskorgsläge */
   readonly isTrash = signal(false);
 
+  /** Om vi är i datorer-sidan */
+  readonly isComputers = signal(false);
+
   /** Om vi är på dashboard (hem) */
   readonly isDashboard = signal(true);
 
@@ -109,5 +112,12 @@ export class NavigationService {
     this.isTrash.set(false);
     this.isFavorites.set(true);
     this.currentPath.set('');
+  }
+
+  navigateToComputers() {
+    this.isDashboard.set(false);
+    this.isTrash.set(false);
+    this.isFavorites.set(false);
+    this.isComputers.set(true);
   }
 }
