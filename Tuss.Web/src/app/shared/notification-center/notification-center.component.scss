@@ -100,9 +100,10 @@
 
 .nc-item-icon {
   flex-shrink: 0;
-  display: flex;
-  align-items: flex-start;
-  padding-top: 2px;
+  overflow: visible;
+  ng-icon {
+    overflow: visible;
+  }
 }
 
 .nc-item--success .nc-item-icon { color: var(--success); }
