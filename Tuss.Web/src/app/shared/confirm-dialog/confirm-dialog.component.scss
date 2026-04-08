@@ -34,7 +34,7 @@
 
 .btn-danger {
   background: var(--danger);
-  color: #fff;
+  color: var(--text-on-accent);
   border: none;
   &:hover { background: color-mix(in srgb, var(--danger) 85%, black); }
 }

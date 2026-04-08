@@ -140,8 +140,8 @@ ng-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1.25em;
-  height: 1.25em;
+  width: 1.35em;
+  height: 1.35em;
   flex-shrink: 0;
 }
 
@@ -436,7 +436,7 @@ a:hover { color: var(--accent-hover); }
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding: var(--space-4) var(--space-2);
+  padding: var(--space-3) var(--space-2);
 }
 
 .nav-top {
@@ -450,14 +450,14 @@ a:hover { color: var(--accent-hover); }
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding-top: var(--space-4);
+  padding-top: var(--space-3);
 }
 
 .nav-bottom {
   flex-shrink: 0;
   border-top: 1px solid var(--border-subtle);
-  padding-top: var(--space-4);
-  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  margin-top: var(--space-3);
 }
 
 .nav-item-container {
@@ -470,8 +470,8 @@ a:hover { color: var(--accent-hover); }
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 48px;
+  width: 28px;
+  height: 40px;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -487,15 +487,15 @@ a:hover { color: var(--accent-hover); }
 }
 
 .nav-expand-spacer {
-  width: 32px;
+  width: 28px;
   flex-shrink: 0;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  padding: 10px var(--space-4);
+  gap: var(--space-2);
+  padding: 7px var(--space-3);
   font: 400 var(--text-sm) / 1.4 var(--font-sans);
   color: var(--text-secondary);
   background: transparent;
@@ -558,8 +558,8 @@ a:hover { color: var(--accent-hover); }
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -576,7 +576,7 @@ a:hover { color: var(--accent-hover); }
 
 .nav-section-label {
   display: block;
-  padding: var(--space-4);
+  padding: var(--space-3);
   font: 500 var(--text-xs) / 1 var(--font-sans);
   color: var(--text-tertiary);
   text-transform: uppercase;
@@ -630,3 +630,54 @@ a:hover { color: var(--accent-hover); }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* === Shared utility classes === */
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary  { color: var(--text-tertiary); }
+
+/* Shared dropdown/menu backdrop */
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 205;
+}
+
+/* Shared context-menu item */
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--space-2);
+  border: none;
+  background: transparent;
+  font: 400 var(--text-sm) var(--font-sans);
+  color: var(--text-primary);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: background 80ms;
+
+  &:hover { background: var(--bg-canvas); }
+}
+
+/* Shared modal overlay */
+.preview-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 300;
+  padding: var(--space-8);
+  animation: fade-in 150ms ease-out;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
