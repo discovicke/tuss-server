@@ -7,28 +7,23 @@ public static class RequestExtensions
     private static readonly FileExtensionContentTypeProvider ContentTypeProvider = new();
 
     /// <summary>
-    /// Läser request-body och returnerar filbytes + MIME-typ.
-    /// Om Content-Type är application/octet-stream tolkas body som base64-sträng och avkodas.
-    /// Annars läses body som råbytes och Content-Type används som MIME-typ.
+    /// Läser request-body som råbytes.
+    /// Om Content-Type är satt till något annat än application/octet-stream används det värdet som MIME-typ direkt.
+    /// Annars härleds MIME-typen från filnamnets extension.
+    /// Kan ingen MIME-typ fastställas används application/octet-stream som fallback.
     /// </summary>
     public static async Task<(byte[] Content, string MimeType)> ReadFileContentAsync(
-        this HttpRequest request, string fileName)
+        this HttpRequest request, string fileName, CancellationToken ct = default)
     {
-        if (request.ContentType?.ToLower() == "application/octet-stream")
-        {
-            // Body är råbytes – läs direkt och härled MIME-typ från filtillägget
-            using var ms = new MemoryStream();
-            await request.Body.CopyToAsync(ms);
-            ContentTypeProvider.TryGetContentType(fileName, out var mimeType);
-            return (ms.ToArray(), mimeType ?? "application/octet-stream");
-        }
-        else
-        {
-            // Body är råbytes med känd MIME-typ i Content-Type
-            using var ms = new MemoryStream();
-            await request.Body.CopyToAsync(ms);
+        using var ms = new MemoryStream();
+        await request.Body.CopyToAsync(ms, ct);
+        
+        // Body är råbytes – läs direkt och härled MIME-typ från filtillägget
+        if (request.ContentType?.ToLower() != "application/octet-stream")
             return (ms.ToArray(), request.ContentType ?? "application/octet-stream");
-        }
+        
+        // Body är råbytes med känd MIME-typ i Content-Type
+        ContentTypeProvider.TryGetContentType(fileName, out var mimeType);
+        return (ms.ToArray(), mimeType ?? "application/octet-stream");
     }
 }
-
