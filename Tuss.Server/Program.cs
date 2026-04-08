@@ -31,6 +31,7 @@ builder.Services.AddScoped<DiffService>();
 builder.Services.AddScoped<VersionRepository>();
 builder.Services.AddScoped<FileRepository>();
 builder.Services.AddSingleton<SyncLogService>();
+builder.Services.AddSingleton<DbWriteLock>();
 
 var app = builder.Build();
 
