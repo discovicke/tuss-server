@@ -178,7 +178,9 @@ public class FileRepository(AppDbContext db, VersionRepository versions)
         while (db.Files.Any(f => f.Name == newName && !f.IsDeleted))
         {
             var ext = Path.GetExtension(originalName);
-            var nameWithoutExt = originalName.EndsWith(ext) ? originalName[..^ext.Length] : originalName;
+            var nameWithoutExt = originalName.EndsWith(ext) 
+                ? originalName[..^ext.Length] 
+                : originalName;
             newName = $"{nameWithoutExt} ({counter++}){ext}";
         }
 
