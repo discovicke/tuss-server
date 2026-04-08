@@ -6,7 +6,7 @@
   "scripts": {
     "generate": "node tests/generate.js",
     "test": "node tests/run.js",
-    "build": "cd Tuss.Web && npm install --no-audit && npx ng build && cd .. && dotnet publish ./Client/Client.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./Tuss.Server/wwwroot/downloads/win-x64 && dotnet publish ./Client/Client.csproj -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o ./Tuss.Server/wwwroot/downloads/linux-x64",
+    "build": "cd Tuss.Web && npm install --no-audit && npx ng build && cd .. && dotnet publish ./Client/Client.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./Tuss.Server/wwwroot/client/win-x64 && dotnet publish ./Client/Client.csproj -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -o ./Tuss.Server/wwwroot/client/linux-x64",
     "dev": "concurrently --names \"server,angular\" --prefix-colors \"cyan,magenta\" \"dotnet run --project ./Tuss.Server/Tuss.Server.csproj\" \"cd Tuss.Web && npx ng serve --open\"",
     "start": "dotnet run --project ./Tuss.Server/Tuss.Server.csproj"
   },
