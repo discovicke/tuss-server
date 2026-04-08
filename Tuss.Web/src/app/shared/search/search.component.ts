@@ -4,15 +4,13 @@ import { NavigationService } from '../../core/services/navigation.service';
 import { StoredFile } from '../../core/models/file.model';
 import { NgIconComponent } from '@ng-icons/core';
 import { FolderIconComponent } from '../icons/icons';
+import * as fuzzysort from 'fuzzysort';
 
-const IMAGE_EXTS = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif','.bmp']);
+const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.avif', '.bmp']);
 
 @Component({
   selector: 'app-search',
-  imports: [
-    FormsModule,
-    NgIconComponent, FolderIconComponent,
-  ],
+  imports: [FormsModule, NgIconComponent, FolderIconComponent],
   templateUrl: './search.component.html',
   styleUrl: './search.component.scss',
 })
@@ -23,21 +21,17 @@ export class SearchComponent {
   open = signal(false);
 
   results = computed(() => {
-    const q = this.query().toLowerCase().trim();
+    const q = this.query().trim();
     if (q.length < 2) return [];
-    return this.nav.allEntries()
-      .filter(e => this.fuzzyMatch(e.name.toLowerCase(), q))
-      .slice(0, 12);
-  });
 
-  /** Simple fuzzy: every query char must appear in order */
-  private fuzzyMatch(target: string, query: string): boolean {
-    let qi = 0;
-    for (let i = 0; i < target.length && qi < query.length; i++) {
-      if (target[i] === query[qi]) qi++;
-    }
-    return qi === query.length;
-  }
+    return fuzzysort
+      .go(q, this.nav.allEntries(), {
+        key: 'name',
+        limit: 12,
+        threshold: -10_000,
+      })
+      .map(r => r.obj);
+  });
 
   iconType(entry: StoredFile): string {
     if (!entry.file) return 'folder';
@@ -60,16 +54,7 @@ export class SearchComponent {
     }
   }
 
-  onFocus() {
-    this.open.set(true);
-  }
-
-  close() {
-    this.open.set(false);
-  }
-
-  clear() {
-    this.query.set('');
-  }
+  onFocus() { this.open.set(true); }
+  close()   { this.open.set(false); }
+  clear()   { this.query.set(''); }
 }
-
