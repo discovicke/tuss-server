@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.Features;
 using Tuss.Server.Endpoints;
 using Tuss.Server.Hubs;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,12 @@ builder.WebHost.ConfigureKestrel(options =>
 });
 
 builder.Services.AddOpenApi();
+// Rolig grej: ASP.NETs form pipeline har en egen limit på multipart bodies vilket kraschade min server
+// när jag försökte ladda upp stora filer. Så nu måste jag konfigurera både Kestrel och FormOptions för att tillåta stora uploads.
+builder.Services.Configure<FormOptions>(options => {
+    options.MultipartBodyLengthLimit = 1_000_000_000; // 1 GB, matchar Kestrel-gränsen
+    options.ValueLengthLimit = int.MaxValue;
+});
 builder.Services.AddCors();
 builder.Services.AddSignalR();
 
