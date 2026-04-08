@@ -123,7 +123,8 @@ public class FileRepository(AppDbContext db, VersionRepository versions, DbWrite
             .Where(f => !f.IsDeleted && (f.Name == name || f.Name.StartsWith(prefix)))
             .ToListAsync(ct);
 
-        if (entries.Count == 0) return;
+        if (entries.Count == 0) 
+            return;
 
         var now = Now();
         foreach (var entry in entries)

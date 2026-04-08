@@ -145,7 +145,8 @@ public static class FileEndpoints
         app.MapMethods("/api/files/{*path}", ["HEAD"], (string path, FileRepository files, HttpContext context) =>
         {
             var entry = files.GetByName(path);
-            if (entry is null) return Results.NotFound();
+            if (entry is null) 
+                return Results.NotFound();
             FileDtoMapper.ApplyHeaders(context, entry);
             return Results.Ok();
         });

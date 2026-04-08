@@ -13,6 +13,5 @@ public enum SyncEventType
     FolderCreated,
     FolderUpdated,
     FolderDeleted,
-
 }
 
