@@ -8,7 +8,7 @@ import { ApiService } from '../../../core/services/api.service';
 import { languageFromExtension } from '../../../shared/codemirror/language-map';
 
 import { EditorState, Extension } from '@codemirror/state';
-import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter } from '@codemirror/view';
+import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, dropCursor, rectangularSelection, crosshairCursor } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { syntaxHighlighting, defaultHighlightStyle, bracketMatching } from '@codemirror/language';
 import { tussTheme, tussHighlightStyle } from '../../../shared/codemirror/tuss-theme';
@@ -94,6 +94,10 @@ export class TextEditorComponent implements OnDestroy {
       lineNumbers(),
       highlightActiveLine(),
       highlightActiveLineGutter(),
+      drawSelection(),
+      dropCursor(),
+      rectangularSelection(),
+      crosshairCursor(),
       history(),
       bracketMatching(),
       syntaxHighlighting(defaultHighlightStyle, { fallback: true }),

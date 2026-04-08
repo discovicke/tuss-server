@@ -9,7 +9,7 @@ import { languageFromExtension, isTextFile } from '../../../shared/codemirror/la
 import { Subscription, forkJoin } from 'rxjs';
 
 import { EditorState, Extension } from '@codemirror/state';
-import { EditorView, lineNumbers } from '@codemirror/view';
+import { EditorView, lineNumbers, drawSelection } from '@codemirror/view';
 import { syntaxHighlighting, defaultHighlightStyle } from '@codemirror/language';
 import { MergeView } from '@codemirror/merge';
 import { tussTheme, tussHighlightStyle } from '../../../shared/codemirror/tuss-theme';
@@ -119,6 +119,7 @@ export class DiffViewerComponent implements OnDestroy {
 
     const extensions: Extension[] = [
       lineNumbers(),
+      drawSelection(),
       syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
       tussHighlightStyle,
       EditorView.lineWrapping,

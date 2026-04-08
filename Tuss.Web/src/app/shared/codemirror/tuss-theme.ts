@@ -8,7 +8,7 @@ import { tags } from '@lezer/highlight';
  */
 export const tussTheme = EditorView.theme({
   '&': {
-    fontSize: '13px',
+    fontSize: '15px',
     fontFamily: "'JetBrains Mono', monospace",
     height: '100%',
     backgroundColor: 'var(--bg-surface)',
@@ -28,7 +28,7 @@ export const tussTheme = EditorView.theme({
     backgroundColor: 'var(--bg-canvas)',
     color: 'var(--text-tertiary)',
     borderRight: '1px solid var(--border-subtle)',
-    fontSize: '12px',
+    fontSize: '14px',
   },
   '.cm-activeLineGutter': {
     backgroundColor: 'var(--accent-subtle)',
