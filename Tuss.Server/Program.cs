@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Features;
 using Tuss.Server.Endpoints;
 using Tuss.Server.Hubs;
@@ -45,6 +46,27 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseExceptionHandler(errApp => errApp.Run(async context =>
+{
+    var ex = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+
+    context.Response.ContentType = "application/json";
+    context.Response.StatusCode = ex switch
+    {
+        InvalidDataException        => 413,   // Payload för stor eller ogiltig
+        OperationCanceledException  => 499,   // Klienten stängde requesten
+        BadHttpRequestException     => 400,
+        _                           => 500
+    };
+
+    var message = app.Environment.IsDevelopment()
+        ? ex?.ToString()
+        : ex?.Message ?? "Ett oväntat fel inträffade";
+
+    await context.Response.WriteAsJsonAsync(new { error = message });
+}));
+
 
 app.UseCors(x => x
     .AllowAnyOrigin()
