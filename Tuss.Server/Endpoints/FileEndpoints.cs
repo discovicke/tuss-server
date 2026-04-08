@@ -17,17 +17,17 @@ public static class FileEndpoints
         // GET /api/files – alla filer och mappar (top-level med nästlat innehåll)
         app.MapGet("/api/files", (FileRepository files) =>
         {
-            var all    = files.GetAll();
+            var all = files.GetAll();
             var result = new Dictionary<string, object>();
 
-            foreach (var f in all)
+            foreach (var file in all)
             {
-                if (f.Name.Contains('/')) continue;
-                result[f.Name] = f.IsFile
-                    ? FileDtoMapper.ToFileDto(f)
-                    : FileDtoMapper.ToFolderDto(f, files);
+                if (file.Name.Contains('/')) 
+                    continue;
+                result[file.Name] = file.IsFile
+                    ? FileDtoMapper.ToFileDto(file)
+                    : FileDtoMapper.ToFolderDto(file, files);
             }
-
             return Results.Ok(result);
         });
 
@@ -77,27 +77,33 @@ public static class FileEndpoints
         });
 
         // POST /api/files/{*path} – skapa fil (med body) eller mapp (utan body)
-        app.MapPost("/api/files/{*path}", async (string path, FileRepository files, HttpContext context, IHubContext<FileHub> hub) =>
+        app.MapPost("/api/files/{*path}", async (string path, FileRepository files, HttpContext context, 
+            IHubContext<FileHub> hub, CancellationToken ct) =>
         {
             if (!FileDtoMapper.HasBody(context))
             {
-                var created = files.CreateFolder(path);
+                var created = await files.CreateFolderAsync(path, ct);
                 if (created)
-                    await hub.Clients.All.SendAsync("Event", (int)SyncEventType.FolderCreated, path);
-                return created ? Results.Ok() : Results.Conflict();
+                    await hub.Clients.All.SendAsync("Event", (int)SyncEventType.FolderCreated, path, ct);
+                return created 
+                    ? Results.Ok() 
+                    : Results.Conflict();
             }
 
-            var (content, mimeType) = await context.Request.ReadFileContentAsync(path);
-            var fileCreated = await files.TryCreateAsync(path, content, mimeType);
+            var (content, mimeType) = await context.Request.ReadFileContentAsync(path, ct);
+            var fileCreated = await files.TryCreateAsync(path, content, mimeType, ct);
             if (fileCreated)
-                await hub.Clients.All.SendAsync("Event", (int)SyncEventType.FileCreated, path);
-            return fileCreated ? Results.Ok() : Results.Conflict();
+                await hub.Clients.All.SendAsync("Event", (int)SyncEventType.FileCreated, path, ct);
+            
+            return fileCreated 
+                ? Results.Ok() 
+                : Results.Conflict();
         });
 
         // PUT /api/files/{*path} – skapa/uppdatera fil eller mapp
         app.MapPut("/api/files/{*path}", async (
             string path, FileRepository files, HttpContext context, 
-            IHubContext<FileHub> hub, SyncLogService syncLog) =>
+            IHubContext<FileHub> hub, SyncLogService syncLog, CancellationToken ct) =>
         {
             var machine = context.Request.Headers["X-Machine-Name"].ToString();
             if (!string.IsNullOrEmpty(machine))
@@ -109,27 +115,27 @@ public static class FileEndpoints
 
             if (!FileDtoMapper.HasBody(context))
             {
-                files.UpsertFolder(path);
+                await files.UpsertFolderAsync(path, ct);
                 var folderEvent = existedBefore 
                     ? SyncEventType.FileUpdated 
                     : SyncEventType.FolderCreated;
-                await hub.Clients.All.SendAsync("Event", (int)folderEvent, path);
+                await hub.Clients.All.SendAsync("Event", (int)folderEvent, path, ct);
                 return Results.Ok();
             }
 
-            var (content, mimeType) = await context.Request.ReadFileContentAsync(path);
-            await files.UpsertAsync(path, content, mimeType);
+            var (content, mimeType) = await context.Request.ReadFileContentAsync(path, ct);
+            await files.UpsertAsync(path, content, mimeType, ct);
             var fileEvent = existedBefore 
                 ? SyncEventType.FileUpdated 
                 : SyncEventType.FileCreated;
-            await hub.Clients.All.SendAsync("Event", (int)fileEvent, path);
+            await hub.Clients.All.SendAsync("Event", (int)fileEvent, path, ct);
             return Results.Ok();
         });
 
         // POST /api/favorite/{*path} – toggla favorit
-        app.MapPost("/api/favorite/{*path}", (string path, FileRepository files) =>
+        app.MapPost("/api/favorite/{*path}", async (string path, FileRepository files, CancellationToken ct) =>
         {
-            var toggled = files.ToggleFavorite(path);
+            var toggled = await files.ToggleFavoriteAsync(path, ct);
             return toggled 
                 ? Results.Ok() 
                 : Results.NotFound();
@@ -145,14 +151,15 @@ public static class FileEndpoints
         });
 
         // DELETE /api/files/{*path} – soft delete (papperskorg)
-        app.MapDelete("/api/files/{*path}", async (string path, FileRepository files, IHubContext<FileHub> hub) =>
+        app.MapDelete("/api/files/{*path}", async (string path, FileRepository files, IHubContext<FileHub> hub,
+            CancellationToken ct) =>
         {
             var entry = files.GetByName(path);
-            files.DeleteEntry(path);
+            await files.DeleteEntryAsync(path, ct);
             var eventType = entry is { IsFile: true } 
                 ? SyncEventType.FileDeleted 
                 : SyncEventType.FolderDeleted;
-            await hub.Clients.All.SendAsync("Event", (int)eventType, path);
+            await hub.Clients.All.SendAsync("Event", (int)eventType, path, ct);
             return Results.Ok();
         });
 
@@ -173,31 +180,34 @@ public static class FileEndpoints
         });
 
         // POST /api/trash/{id:long}/restore – återställ från papperskorg
-        app.MapPost("/api/trash/{id:long}/restore", (long id, FileRepository files) =>
+        app.MapPost("/api/trash/{id:long}/restore", async (long id, FileRepository files,
+            CancellationToken ct) =>
         {
-            files.RestoreEntry(id);
+            await files.RestoreEntryAsync(id, ct);
             return Results.Ok();
         });
 
         // DELETE /api/trash/{id:long} – töm papperskorgen (hard delete)
-        app.MapDelete("/api/trash/{id:long}", (long id, FileRepository files) =>
+        app.MapDelete("/api/trash/{id:long}", (long id, FileRepository files,
+            CancellationToken ct) =>
         {
-            files.HardDeleteEntry(id);
+            _ = files.HardDeleteEntryAsync(id, ct);
             return Results.Ok();
         });
 
         // PATCH /api/files/{*path} – flytta fil/mapp
-        app.MapMethods("/api/files/{*path}", ["PATCH"], async (string path, string newPath, FileRepository files, IHubContext<FileHub> hub) =>
+        app.MapMethods("/api/files/{*path}", ["PATCH"], async (string path, string newPath, 
+            FileRepository files, IHubContext<FileHub> hub, CancellationToken ct) =>
         {
             path    = Uri.UnescapeDataString(path);
             newPath = Uri.UnescapeDataString(newPath);
             var entry = files.GetByName(path);
-            files.MoveEntry(path, newPath);
+            await files.MoveEntryAsync(path, newPath, ct);
 
             var moveType = entry is { IsFile: true } 
                 ? SyncEventType.FileMoved 
                 : SyncEventType.FolderMoved;
-            await hub.Clients.All.SendAsync("Event", (int)moveType, path, newPath);
+            await hub.Clients.All.SendAsync("Event", (int)moveType, path, newPath, ct);
             return Results.Ok();
         });
     }

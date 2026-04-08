@@ -82,7 +82,8 @@ public static class VersionEndpoints
 
         // Återställ en specifik version
         app.MapPost("/api/files/{filename}/versions/{version:int}/restore",
-            async (string filename, int version, FileRepository files, VersionRepository versions, IHubContext<FileHub> hub) =>
+            async (string filename, int version, FileRepository files, VersionRepository versions, 
+                IHubContext<FileHub> hub, CancellationToken ct) =>
             {
                 filename = Uri.UnescapeDataString(filename);
                 var file = files.GetByName(filename);
@@ -94,8 +95,8 @@ public static class VersionEndpoints
                     return Results.NotFound();
                 
                 // Vid restore skapar vi en NY version med det gamla innehållet
-                await files.UpsertAsync(filename, content, mimeType);
-                await hub.Clients.All.SendAsync("Event", (int)SyncEventType.FileUpdated, filename);
+                await files.UpsertAsync(filename, content, mimeType, ct);
+                await hub.Clients.All.SendAsync("Event", (int)SyncEventType.FileUpdated, filename, ct);
                 return Results.Ok();
             });
     }
