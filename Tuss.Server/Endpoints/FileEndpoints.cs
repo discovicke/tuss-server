@@ -188,10 +188,10 @@ public static class FileEndpoints
         });
 
         // DELETE /api/trash/{id:long} – töm papperskorgen (hard delete)
-        app.MapDelete("/api/trash/{id:long}", (long id, FileRepository files,
+        app.MapDelete("/api/trash/{id:long}", async (long id, FileRepository files,
             CancellationToken ct) =>
         {
-            _ = files.HardDeleteEntryAsync(id, ct);
+            await files.HardDeleteEntryAsync(id, ct);
             return Results.Ok();
         });
 

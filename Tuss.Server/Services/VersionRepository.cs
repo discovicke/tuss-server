@@ -36,7 +36,7 @@ public class VersionRepository(AppDbContext db, DiffService diffService)
             return (null, targetVersion.MimeType);
         
         var diffText = Encoding.UTF8.GetString(targetVersion.Content);
-        var reconstructedText = diffService.ApplyDiff("", diffText);
+        var reconstructedText = diffService.ApplyDiff(diffText);
         return (Encoding.UTF8.GetBytes(reconstructedText), targetVersion.MimeType);
     }
 

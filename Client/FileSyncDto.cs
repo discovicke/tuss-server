@@ -2,7 +2,6 @@
 
 namespace Client;
 
-public record FileSyncDto(string Name, string Content);
 public record ServerEntry(
     [property: JsonPropertyName("file")] 
     bool IsFile,

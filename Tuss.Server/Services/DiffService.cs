@@ -94,7 +94,7 @@ public class DiffService
     /// <summary>
     /// Applicerar en diff på en gammal text för att få fram den nya.
     /// </summary>
-    public string ApplyDiff(string oldText, string diff)
+    public string ApplyDiff(string diff)
     {
         var diffLines = diff.Split(["\r\n", "\n"], StringSplitOptions.RemoveEmptyEntries);
 

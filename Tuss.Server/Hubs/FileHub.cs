@@ -18,7 +18,7 @@ public class FileHub : Hub
     {
         var http = Context.GetHttpContext();
         var ip = http?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-        var userAgent = http?.Request.Headers["User-Agent"] ?? "unknown";
+        var userAgent = http?.Request.Headers.UserAgent.ToString() ?? "unknown";
         ActiveClients[Context.ConnectionId] = new ConnectedClient(Context.ConnectionId, ip, userAgent, DateTime.UtcNow);
         await Clients.All.SendAsync("ClientsChanged");
         await base.OnConnectedAsync();

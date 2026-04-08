@@ -72,7 +72,7 @@ public static class VersionEndpoints
 
         // Hämta en specifik version baserat på ID och version
         app.MapGet("/api/versions/{fileId:long}/{version:int}",
-            (long fileId, int version, FileRepository files, VersionRepository versions) =>
+            (long fileId, int version, VersionRepository versions) =>
             {
                 var (content, mimeType) = versions.GetContent(fileId, version);
                 return content is null 
