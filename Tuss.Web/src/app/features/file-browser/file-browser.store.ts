@@ -363,7 +363,8 @@ export class FileBrowserStore {
         },
         error: (err) => {
           this.loading.set(false);
-          this.toast.show(`Fel vid uppladdning: ${err.status}`, 'error');
+          const msg = err.status === 409 ? 'En eller flera filer finns redan. Ladda upp dem en och en för att hantera konflikter.' : `Fel vid uppladdning: ${err.status}`;
+          this.toast.show(msg, 'error');
         },
       });
     }
@@ -599,7 +600,8 @@ export class FileBrowserStore {
         },
         error: (err) => {
           this.loading.set(false);
-          this.toast.show(`Fel vid uppladdning: ${err.status}`, 'error');
+          const msg = err.status === 409 ? 'En eller flera filer finns redan. Ladda upp dem en och en för att hantera konflikter.' : `Fel vid uppladdning: ${err.status}`;
+          this.toast.show(msg, 'error');
         },
       });
     }

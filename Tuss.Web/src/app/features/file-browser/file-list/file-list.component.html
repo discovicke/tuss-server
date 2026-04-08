@@ -6,8 +6,13 @@
 
   @if (store.nav.currentEntries().length === 0 && !store.isCreatingFolder()) {
     <div class="empty-state">
-      <h2 class="font-serif">Inga filer här ännu</h2>
-      <p>Ladda upp din första fil, skapa en mapp, eller dra och släpp filer hit.</p>
+      @if (store.nav.isFavorites()) {
+        <h2 class="font-serif">Inga favoriter ännu</h2>
+        <p>Du har inte favoritmarkerat något innehåll ännu.</p>
+      } @else {
+        <h2 class="font-serif">Inga filer här ännu</h2>
+        <p>Ladda upp din första fil, skapa en mapp, eller dra och släpp filer hit.</p>
+      }
     </div>
   } @else {
     <div class="file-list">
