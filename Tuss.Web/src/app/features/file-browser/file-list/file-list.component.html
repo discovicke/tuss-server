@@ -4,7 +4,7 @@
      (dragleave)="store.onDragLeave($event)"
      (drop)="store.onDrop($event)">
 
-  @if (store.nav.currentEntries().length === 0 && !store.isCreatingFolder()) {
+  @if (store.nav.currentEntries().length === 0 && !store.isCreatingFolder() && !store.isCreatingFile()) {
     <div class="empty-state">
       @if (store.nav.isFavorites()) {
         <h2 class="font-serif">Inga favoriter ännu</h2>
@@ -41,6 +41,23 @@
           <div class="inline-actions">
             <button class="btn btn-sm btn-primary" (click)="store.confirmCreateFolder()">Skapa</button>
             <button class="btn btn-sm btn-ghost" (click)="store.cancelCreateFolder()">Avbryt</button>
+          </div>
+        </div>
+      }
+
+      @if (store.isCreatingFile()) {
+        <div class="file-row inline-edit-row">
+          <span class="file-select"></span>
+          <span class="file-icon"><ng-icon name="radixFile" /></span>
+          <input class="input-field inline-input"
+                 [ngModel]="store.newFileName()"
+                 (ngModelChange)="store.newFileName.set($event)"
+                 placeholder="filnamn.txt"
+                 (keyup.enter)="store.confirmCreateFile()"
+                 (keyup.esc)="store.cancelCreateFile()" />
+          <div class="inline-actions">
+            <button class="btn btn-sm btn-primary" (click)="store.confirmCreateFile()">Skapa</button>
+            <button class="btn btn-sm btn-ghost" (click)="store.cancelCreateFile()">Avbryt</button>
           </div>
         </div>
       }

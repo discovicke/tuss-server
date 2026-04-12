@@ -30,6 +30,10 @@
               <ng-icon name="radixUpload" />
               <span>Ladda upp fil</span>
             </button>
+            <button class="context-menu-item" (click)="store.startCreateFile()">
+              <ng-icon name="radixFile" />
+              <span>Ny textfil</span>
+            </button>
             <button class="context-menu-item" (click)="store.startCreateFolder()">
               <icon-folder [size]="15" />
               <span>Ny mapp</span>
