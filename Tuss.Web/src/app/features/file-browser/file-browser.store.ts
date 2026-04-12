@@ -15,8 +15,8 @@ export interface ConflictInfo {
 
 const IMAGE_EXTS  = new Set(['.jpg','.jpeg','.png','.gif','.webp','.svg','.avif','.bmp']);
 const VIDEO_EXTS  = new Set(['.mp4','.webm','.mov','.avi','.mkv']);
-const CODE_EXTS   = new Set(['.ts','.js','.cs','.html','.css','.scss','.json','.xml','.yaml','.yml','.py','.go','.rs','.java','.cpp','.c','.h','.sh','.md']);
-const TEXT_EXTS   = new Set(['.txt','.log','.csv','.env','.ini','.cfg']);
+const CODE_EXTS   = new Set(['.ts','.js','.cs','.html','.css','.scss','.json','.xml','.yaml','.yml','.py','.go','.rs','.java','.cpp','.c','.h','.sh']);
+const TEXT_EXTS   = new Set(['.txt','.log','.csv','.env','.ini','.cfg','.md']);
 const ARCHIVE_EXTS= new Set(['.zip','.tar','.gz','.rar','.7z','.bz2']);
 
 export type IconType = 'image'|'video'|'code'|'text'|'archive'|'file';

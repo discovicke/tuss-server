@@ -42,12 +42,14 @@ public static class FileEndpoints
                 syncLog.Record(machine, $"GET {path}", ip);
             }
             var entry = files.GetByName(path);
-            if (entry is null) return Results.NotFound();
+            if (entry is null) 
+                return Results.NotFound();
 
             if (entry.IsFile)
             {
                 var (stream, mimeType) = files.OpenRead(entry);
-                if (stream is null) return Results.NotFound();
+                if (stream is null) 
+                    return Results.NotFound();
 
                 // Fallback: härleda MIME-typ från filändelsen om lagrad typ är okänd/generisk
                 if (string.IsNullOrEmpty(mimeType) || mimeType == "application/octet-stream")
