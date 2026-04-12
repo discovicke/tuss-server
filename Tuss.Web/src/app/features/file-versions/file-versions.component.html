@@ -42,19 +42,23 @@
             </div>
           </div>
 
-          <!-- Bottom row: meta ———— restore button -->
+          <!-- Bottom row: meta -->
           <div class="vp-row">
             <div class="vp-meta">
               <span>{{ v.bytes | fileSize }}</span>
               <span class="vp-meta-sep">·</span>
               <span>{{ v.createdAt }}</span>
             </div>
-            @if (!v.isCurrent) {
+          </div>
+
+          <!-- Restore row -->
+          @if (!v.isCurrent) {
+            <div class="vp-row vp-restore-row">
               <button class="btn btn-secondary btn-sm" (click)="restore(v.version)" [disabled]="restoring()">
                 <ng-icon name="radixReset" size="13px" /> Återställ
               </button>
-            }
-          </div>
+            </div>
+          }
 
         </div>
       }

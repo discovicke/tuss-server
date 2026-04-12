@@ -117,3 +117,11 @@
   color: var(--border);
   user-select: none;
 }
+
+// ── Restore row ─────────────────────────────────────────────────────────────
+
+.vp-restore-row {
+  justify-content: flex-start;
+  padding-top: var(--space-1);
+}
+
