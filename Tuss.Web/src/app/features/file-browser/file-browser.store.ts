@@ -43,7 +43,9 @@ export class FileBrowserStore {
   uploadConflict = signal<ConflictInfo | null>(null);
 
   isCreatingFolder = signal(false);
+  isCreatingFile = signal(false);
   newFolderName = signal('');
+  newFileName = signal('');
   showNewMenu = signal(false);
   showMoveMenu = signal(false);
 
@@ -547,6 +549,53 @@ export class FileBrowserStore {
   cancelCreateFolder() {
     this.isCreatingFolder.set(false);
     this.newFolderName.set('');
+  }
+
+  // ── New file ──────────────────────────────────────────────────────────────
+  startCreateFile() {
+    this.isCreatingFile.set(true);
+    this.newFileName.set('');
+    this.showNewMenu.set(false);
+  }
+
+  cancelCreateFile() {
+    this.isCreatingFile.set(false);
+    this.newFileName.set('');
+  }
+
+  confirmCreateFile() {
+    let name = this.newFileName().trim();
+    if (!name) {
+      this.cancelCreateFile();
+      return;
+    }
+
+    if (!name.includes('.')) {
+      name += '.md';
+    }
+
+    const prefix = this.nav.currentPath() ? this.nav.currentPath() + '/' : '';
+    const fullPath = prefix + name;
+
+    this.loading.set(true);
+    this.api.uploadFile(fullPath, new Blob([''], { type: 'text/plain' })).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.isCreatingFile.set(false);
+        this.newFileName.set('');
+        this.load();
+        this.toast.show(`Filen "${name}" skapades`, 'success');
+
+        // Öppna den nyskapade filen i editorn efter att listan laddats om
+        setTimeout(() => {
+          const entry = this.nav.allEntries().find(e => e.name === fullPath);
+          if (entry) this.openEditor(entry);
+        }, 300);
+      },
+      error: (e) => {
+        this.loading.set(false);
+        this.toast.show(e.status === 409 ? `Filen finns redan.` : `Fel: ${e.status}`, 'error');
+      },
+    });
   }
 
   confirmCreateFolder() {
