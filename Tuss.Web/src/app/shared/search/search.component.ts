@@ -4,7 +4,7 @@ import { NavigationService } from '../../core/services/navigation.service';
 import { StoredFile } from '../../core/models/file.model';
 import { NgIconComponent } from '@ng-icons/core';
 import { FolderIconComponent } from '../icons/icons';
-import * as fuzzysort from 'fuzzysort';
+import fuzzysort from 'fuzzysort';
 
 const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.gif', '.webp', '.svg', '.avif', '.bmp']);
 
